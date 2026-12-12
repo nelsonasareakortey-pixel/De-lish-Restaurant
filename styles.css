@@ -56,53 +56,97 @@
   transform: scale(0.97);
 }
 
-/* ===== DE'LISH MODERN FOOD ORDER BUTTONS ===== */
-
-.food-card {
-  border-radius: 18px;
-  overflow: hidden;
-  background: #ffffff;
-  border: 1px solid #e8eee9;
-  box-shadow: 0 5px 18px rgba(0,0,0,0.07);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.food-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 12px 28px rgba(0,0,0,0.12);
-}
-
-.food-image {
-  width: 100%;
-  height: 210px;
-  object-fit: cover;
-  display: block;
-}
+/* DE'LISH PREMIUM ANIMATED ORDER BUTTON */
 
 .add-to-order,
 .add-to-cart,
-.add-btn {
-  background: linear-gradient(135deg, #176b42, #0c422a);
-  color: #ffffff;
-  border: none;
-  border-radius: 12px;
-  padding: 13px 20px;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
+.add-btn,
+button[data-action="add-to-cart"] {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   width: 100%;
-  transition: all 0.2s ease;
+  min-height: 52px;
+  padding: 14px 22px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 14px;
+  background: linear-gradient(120deg,#087b45,#16a05b,#075d36);
+  background-size: 200% 200%;
+  color: #fff !important;
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: .3px;
+  cursor: pointer;
+  box-shadow: 0 5px 15px rgba(8,123,69,.25);
+  transition: transform .25s ease,
+              box-shadow .25s ease,
+              background-position .4s ease;
+  animation: delishGlow 3s ease-in-out infinite;
+}
+
+.add-to-order::before,
+.add-to-cart::before,
+.add-btn::before,
+button[data-action="add-to-cart"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    110deg,
+    transparent,
+    rgba(255,255,255,.35),
+    transparent
+  );
+  transform: skewX(-25deg);
+  transition: left .65s ease;
 }
 
 .add-to-order:hover,
 .add-to-cart:hover,
-.add-btn:hover {
-  background: #0a3622;
-  transform: translateY(-2px);
+.add-btn:hover,
+button[data-action="add-to-cart"]:hover {
+  transform: translateY(-4px) scale(1.015);
+  background-position: 100% 50%;
+  box-shadow: 0 10px 28px rgba(8,123,69,.42);
+}
+
+.add-to-order:hover::before,
+.add-to-cart:hover::before,
+.add-btn:hover::before,
+button[data-action="add-to-cart"]:hover::before {
+  left: 150%;
 }
 
 .add-to-order:active,
 .add-to-cart:active,
-.add-btn:active {
-  transform: scale(0.97);
+.add-btn:active,
+button[data-action="add-to-cart"]:active {
+  transform: scale(.96);
+}
+
+@keyframes delishGlow {
+  0%,100% {
+    box-shadow: 0 5px 15px rgba(8,123,69,.2);
+  }
+  50% {
+    box-shadow: 0 5px 23px rgba(8,123,69,.48);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .add-to-order,
+  .add-to-cart,
+  .add-btn,
+  button[data-action="add-to-cart"] {
+    animation: none;
+    transition: none;
+  }
 }
