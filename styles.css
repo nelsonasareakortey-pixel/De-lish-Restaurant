@@ -5,3 +5,53 @@
 
 /* Customer tracking and receptionist portal */
 .portal-body{min-height:100vh;background:radial-gradient(ellipse at 70% 0%,#124329 0%,#07130d 55%);color:#f5f7f1}.portal-header{height:82px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18}.portal-header>a:last-child{font-size:9px;letter-spacing:1.4px;color:#b8c8bc}.portal-main,.admin-main{width:min(900px,90%);margin:65px auto 100px}.portal-main h1,.admin-main h1{font:600 clamp(43px,6vw,65px) 'Playfair Display';margin:14px 0}.portal-main h1 em,.admin-main h1 em{color:var(--lime)}.portal-intro{max-width:620px;color:#aabaae;font-size:13px;line-height:1.8}.portal-card{margin-top:30px;background:#10271a;border:1px solid #2b7049;padding:30px}.portal-card-top{display:flex;align-items:center;justify-content:space-between;gap:15px;padding-bottom:22px;border-bottom:1px solid #ffffff1b}.muted-label{display:block;color:#9bb0a0;font-size:8px;letter-spacing:1.4px;margin-bottom:8px}.portal-card-top strong{font:600 24px 'Playfair Display'}.status-pill{display:inline-flex;padding:9px 12px;border-radius:20px;background:#34483a;color:#e5f4e9;font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase}.status-pill.pending,.status-pill.payment_submitted{background:#5b4820;color:#ffe4a0}.status-pill.accepted,.status-pill.payment_confirmed,.status-pill.preparing{background:#155d39;color:#b8ffd2}.status-pill.rejected{background:#642e2e;color:#ffd0d0}.status-pill.ready,.status-pill.out_for_delivery,.status-pill.completed{background:#234e68;color:#c9eaff}.status-message{padding:22px 0;color:#e4f2e7;font-size:14px;line-height:1.7}.order-summary{border-top:1px solid #ffffff1b;padding-top:18px}.order-summary h3{font:600 21px 'Playfair Display'}.summary-line{display:flex;justify-content:space-between;gap:15px;padding:9px 0;color:#c1d0c5;font-size:12px}.summary-line b{color:#fff}.total-line{border-top:1px solid #ffffff22;margin-top:8px;padding-top:15px;font-size:14px}.summary-meta{font-size:10px;color:#8fa596}.portal-help{text-align:center;color:#9eb0a3;font-size:11px;margin-top:25px}.portal-help a{color:var(--lime)}.payment-box{margin-top:25px;background:#07170e;border:1px solid #2a6945;padding:20px}.payment-box>b{font-size:10px;letter-spacing:1.5px;color:var(--lime)}.payment-box p{font-size:11px;line-height:1.7;color:#b1c4b6}.payment-box .momo-number{display:flex;justify-content:space-between;align-items:center;padding:12px 0;margin:10px 0;border-top:1px solid #ffffff20;border-bottom:1px solid #ffffff20;color:#aabdaf;font-size:11px}.payment-box .momo-number strong{font-size:19px;color:#fff}.payment-box .checkout-form{display:grid;gap:14px}.payment-box .checkout-form label{display:grid;gap:8px;font-size:11px}.payment-box input{background:#10271a;border:1px solid #ffffff30;color:#fff;padding:13px;font:12px 'DM Sans'}.payment-box button{border:0;justify-content:center;cursor:pointer}.progress-area{color:#b6c8ba;font-size:11px;margin-top:18px}.admin-title{display:flex;justify-content:space-between;align-items:center;gap:20px}.login-card{max-width:520px}.login-card h2{font:600 26px 'Playfair Display'}.login-card input{background:#07170e;border:1px solid #ffffff30;color:#fff;padding:13px;font:12px 'DM Sans'}.dashboard-toolbar{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:12px;margin:30px 0}.stat-card{background:#10271a;border:1px solid #2b7049;padding:17px}.stat-card span{display:block;color:#a5b9aa;font-size:8px;letter-spacing:1px}.stat-card b{display:block;font:600 29px 'Playfair Display';color:var(--lime);margin-top:7px}.orders-list{display:grid;gap:17px}.staff-order{background:#10271a;border:1px solid #ffffff20;padding:22px}.staff-order-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;border-bottom:1px solid #ffffff1b;padding-bottom:15px}.staff-order-head h3{font:600 22px 'Playfair Display';margin:5px 0}.staff-order-head h3 small{font:700 9px 'DM Sans';color:#9bb0a0}.staff-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:18px 0;color:#b9c9bd;font-size:11px}.staff-grid b{color:#eff7f0}.staff-grid p{margin:6px 0 12px;line-height:1.5}.staff-grid ul{padding-left:17px;line-height:1.8}.staff-total{font-size:17px;color:var(--lime)}.staff-grid a{color:var(--lime)}.staff-note{font-size:11px;color:#b7c9bb;line-height:1.7}.staff-note-input{display:grid;gap:7px;color:#b7c9bb;font-size:10px}.staff-note-field{width:100%;background:#07170e;border:1px solid #ffffff30;color:#fff;padding:10px;font:11px 'DM Sans'}.staff-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.staff-actions .button{border:0;cursor:pointer}.danger-button{background:#7d3030;color:#fff}.action-hint{font-size:10px;color:#b8c6ba;padding:12px 0}.error-text{color:#ffb6b6;font-size:12px}.delivery-fields{display:grid;gap:12px;padding:17px;background:#07170e;border:1px solid #2a6945}.delivery-fields[hidden]{display:none}.location-explainer,.location-status{font-size:10px;line-height:1.6;color:#a9c0af;margin:0}.location-status a{color:var(--lime)}#share-location{width:max-content;cursor:pointer}.submit-order:disabled,.payment-box button:disabled{opacity:.55;cursor:wait}@media(max-width:650px){.portal-main,.admin-main{margin:40px auto 70px}.portal-card{padding:20px 15px}.dashboard-toolbar{grid-template-columns:1fr 1fr}.dashboard-toolbar .button{grid-column:span 2;justify-content:center}.staff-grid{grid-template-columns:1fr}.staff-order-head{flex-direction:column}.portal-header{padding:0 5%}.portal-header .brand{font-size:21px}.portal-card-top strong{font-size:19px}.admin-title{align-items:flex-start;flex-direction:column}}
+/* ===== DE'LISH MODERN FOOD ORDER BUTTONS ===== */
+
+.food-card {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e8eee9;
+  box-shadow: 0 5px 18px rgba(0,0,0,0.07);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.food-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+}
+
+.food-image {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  display: block;
+}
+
+.add-to-order,
+.add-to-cart,
+.add-btn {
+  background: linear-gradient(135deg, #176b42, #0c422a);
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  padding: 13px 20px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  transition: all 0.2s ease;
+}
+
+.add-to-order:hover,
+.add-to-cart:hover,
+.add-btn:hover {
+  background: #0a3622;
+  transform: translateY(-2px);
+}
+
+.add-to-order:active,
+.add-to-cart:active,
+.add-btn:active {
+  transform: scale(0.97);
+}
