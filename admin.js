@@ -1,5 +1,4 @@
 const cfg = window.DELISH_CONFIG || {};
-
 const db = (
   window.supabase &&
   cfg.SUPABASE_URL &&
@@ -40,7 +39,6 @@ async function checkSession() {
   }
 
   const result = await db.auth.getSession();
-
   if (result.error) {
     loginMessage.textContent = result.error.message;
     return;
@@ -57,17 +55,14 @@ function showDashboard() {
   document.getElementById('logout').hidden = false;
 
   loadOrders();
-
   if (refreshTimer) {
     clearInterval(refreshTimer);
   }
-
   refreshTimer = setInterval(loadOrders, 8000);
 }
 
 document.getElementById('login-form').addEventListener('submit', async function (event) {
   event.preventDefault();
-
   if (!db) {
     loginMessage.textContent = 'Supabase is not configured.';
     return;
@@ -86,14 +81,12 @@ document.getElementById('login-form').addEventListener('submit', async function 
     });
 
     if (result.error) throw result.error;
-
     if (!result.data.session) {
       throw new Error('Login session could not be created.');
     }
 
     loginMessage.textContent = '';
     showDashboard();
-
   } catch (error) {
     loginMessage.textContent = error.message;
   } finally {
@@ -103,7 +96,6 @@ document.getElementById('login-form').addEventListener('submit', async function 
 
 document.getElementById('logout').addEventListener('click', async function () {
   const result = await db.auth.signOut();
-
   if (result.error) {
     alert(result.error.message);
     return;
@@ -119,6 +111,7 @@ document.getElementById('logout').addEventListener('click', async function () {
 });
 
 document.getElementById('refresh-orders').addEventListener('click', loadOrders);
+
 async function updateOrder(id, patch) {
   const result = await db
     .from('delish_orders')
@@ -135,9 +128,7 @@ async function updateOrder(id, patch) {
 }
 
 async function startDelivery(id) {
-  const result = await db.rpc('start_delish_delivery', {
-    p_order_id: id
-  });
+  const result = await db.rpc('start_delish_delivery', { p_order_id: id });
 
   if (result.error) {
     alert('Could not start delivery: ' + result.error.message);
@@ -145,7 +136,6 @@ async function startDelivery(id) {
   }
 
   const token = result.data;
-
   if (!token) {
     alert('Delivery link could not be generated.');
     return;
@@ -153,12 +143,10 @@ async function startDelivery(id) {
 
   const riderUrl = new URL('delivery.html', window.location.href);
   riderUrl.searchParams.set('token', token);
-
   const link = riderUrl.toString();
 
   try {
     await navigator.clipboard.writeText(link);
-
     alert(
       'DELIVERY STARTED!\n\n' +
       'Rider link copied successfully.\n\n' +
@@ -176,9 +164,7 @@ async function completeDelivery(id) {
     return;
   }
 
-  const result = await db.rpc('complete_delish_delivery', {
-    p_order_id: id
-  });
+  const result = await db.rpc('complete_delish_delivery', { p_order_id: id });
 
   if (result.error) {
     alert('Could not complete delivery: ' + result.error.message);
@@ -186,14 +172,13 @@ async function completeDelivery(id) {
   }
 
   alert('Delivery completed. Rider GPS access has been stopped.');
-
   await loadOrders();
 }
+
 async function loadOrders() {
   if (!db) return;
 
   const list = document.getElementById('orders-list');
-
   const result = await db
     .from('delish_orders')
     .select('*')
@@ -201,8 +186,7 @@ async function loadOrders() {
     .limit(100);
 
   if (result.error) {
-    list.textContent =
-      result.error.message + '. Check staff access in Supabase.';
+    list.textContent = result.error.message + '. Check staff access in Supabase.';
     return;
   }
 
@@ -222,20 +206,22 @@ async function loadOrders() {
       'ready',
       'out_for_delivery'
     ].includes(o.status)).length;
-if (rows.length === 0) {
+
+  if (rows.length === 0) {
     list.textContent = 'No orders have been placed yet.';
     return;
   }
 
   list.innerHTML = rows.map(o => {
-
     const items = (o.items || []).map(i =>
-      <li>${esc(i.name)} × ${Number(i.qty)} — ${money(i.line_total)}</li>
+      `<li>${esc(i.name)} × ${Number(i.qty)} — ${money(i.line_total)}</li>`
     ).join('');
 
     const loc = o.latitude && o.longitude
-      ? <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${Number(o.latitude)},${Number(o.longitude)}">Open customer location</a>
-      : 'No GPS location shared';    let actions = '';
+      ? `<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${Number(o.latitude)},${Number(o.longitude)}">Open customer location</a>`
+      : 'No GPS location shared';
+
+    let actions = '';
 
     if (o.status === 'pending') {
       actions = `
@@ -286,12 +272,10 @@ if (rows.length === 0) {
             <span class="muted-label">${new Date(o.created_at).toLocaleString()}</span>
             <h3>${esc(o.customer_name)} <small>#${String(o.id).slice(0, 8).toUpperCase()}</small></h3>
           </div>
-
           <span class="status-pill ${esc(o.status)}">
             ${esc(o.status.replaceAll('_', ' ')).toUpperCase()}
           </span>
         </div>
-
         <div class="staff-grid">
           <div>
             <b>Customer</b>
@@ -300,25 +284,18 @@ if (rows.length === 0) {
             <p>${esc(o.delivery_address || '')}</p>
             <p>${loc}</p>
           </div>
-
           <div>
             <b>Items</b>
             <ul>${items}</ul>
             <strong class="staff-total">${money(o.total)}</strong>
           </div>
         </div>
-
-        ${o.notes ? <p class="staff-note"><b>Customer note:</b> ${esc(o.notes)}</p> : ''}
-
-        ${o.payment_reference ? <p class="staff-note"><b>MoMo reference:</b> ${esc(o.payment_reference)}</p> : ''}
-`;
-  }).join('');
-}
-<label class="staff-note-input">
+        ${o.notes ? `<p class="staff-note"><b>Customer note:</b> ${esc(o.notes)}</p>` : ''}
+        ${o.payment_reference ? `<p class="staff-note"><b>MoMo reference:</b> ${esc(o.payment_reference)}</p>` : ''}
+        <label class="staff-note-input">
           Internal note for customer
           <textarea class="staff-note-field" rows="2">${esc(o.staff_note || '')}</textarea>
         </label>
-
         <div class="staff-actions">
           ${actions}
           <button data-action="save-note" class="button outline-button">SAVE NOTE</button>
@@ -339,13 +316,11 @@ if (rows.length === 0) {
           accept: { status: 'accepted' },
           reject: { status: 'rejected' },
           paid: { status: 'payment_confirmed' },
-
           'payment-issue': {
             status: 'accepted',
             payment_reference: null,
             staff_note: 'We could not verify your payment reference. Please check and submit the correct reference.'
           },
-
           preparing: { status: 'preparing' },
           ready: { status: 'ready' },
           'complete-pickup': { status: 'completed' },
