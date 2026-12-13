@@ -1,117 +1,161 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
+const cfg = window.DELISH_CONFIG || {};
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const db = (
+  cfg.SUPABASE_URL &&
+  cfg.SUPABASE_ANON_KEY &&
+  window.supabase
+)
+  ? window.supabase.createClient(
+      cfg.SUPABASE_URL,
+      cfg.SUPABASE_ANON_KEY
+    )
+  : null;
 
-let activeOrderId = null;
+const params = new URLSearchParams(window.location.search);
+const deliveryToken = params.get('token');
+
 let watchId = null;
-let lastUpdateTime = 0;
+let isSharing = false;
 
-const statusElement = document.getElementById("status");
+const statusBox = document.getElementById('status');
+const startButton = document.getElementById('start-button');
+const stopButton = document.getElementById('stop-button');
 
 function showStatus(message) {
-  if (statusElement) statusElement.textContent = message;
+  statusBox.textContent = message;
 }
 
-// Start sharing the delivery person's location
-window.startDelivery = async function () {
-  const orderInput = document.getElementById("orderId");
-  const orderId = orderInput?.value.trim();
+function setButtons(sharing) {
+  startButton.disabled = sharing;
+  stopButton.disabled = !sharing;
+}
 
-  // Validate that the order ID is a UUID
-  const uuidPattern =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function validatePage() {
+  if (!db) {
+    showStatus('Database connection failed. Please contact the restaurant.');
+    startButton.disabled = true;
+    return false;
+  }
 
-  if (!orderId || !uuidPattern.test(orderId)) {
-    showStatus("Please enter a valid order UUID.");
-    return;
+  if (!deliveryToken) {
+    showStatus('Invalid delivery link. Please request a new link from the restaurant.');
+    startButton.disabled = true;
+    return false;
   }
 
   if (!navigator.geolocation) {
-    showStatus("Your browser does not support GPS location.");
+    showStatus('Your browser does not support GPS location sharing.');
+    startButton.disabled = true;
+    return false;
+  }
+
+  if (!window.isSecureContext) {
+    showStatus('GPS requires a secure HTTPS connection.');
+    startButton.disabled = true;
+    return false;
+  }
+
+  showStatus('Your delivery link is ready. Press START GPS SHARING.');
+  return true;
+}
+
+async function sendLocation(position) {
+  const { latitude, longitude, accuracy } = position.coords;
+
+  const { error } = await db.rpc(
+    'update_delish_delivery_location_with_token',
+    {
+      p_delivery_token: deliveryToken,
+      p_latitude: latitude,
+      p_longitude: longitude,
+      p_accuracy: accuracy
+    }
+  );
+
+  if (error) {
+    showStatus('Location update failed: ' + error.message);
+    stopWatching();
     return;
   }
 
-  const { data: sessionData, error: sessionError } =
-    await supabase.auth.getSession();
+  showStatus(
+    'GPS ACTIVE ✓\n' +
+    'Your location is being shared with the customer.\n' +
+    'Accuracy: approximately ' + Math.round(accuracy) + ' metres.\n' +
+    'Last update: ' + new Date().toLocaleTimeString()
+  );
+}
 
-  if (sessionError || !sessionData.session) {
-    showStatus("Please sign in to your De'lish staff account first.");
-    return;
-  }
+function handleLocationError(error) {
+  const messages = {
+    1: 'Location permission denied. Allow location access in your browser settings.',
+    2: 'Your location is currently unavailable. Check your GPS.',
+    3: 'GPS request timed out. Please try again.'
+  };
 
-  activeOrderId = orderId;
-  lastUpdateTime = 0;
+  showStatus(messages[error.code] || 'Unable to access GPS location.');
+  stopWatching();
+}
 
-  showStatus("Requesting location permission...");
+function startDelivery() {
+  if (!validatePage()) return;
+
+  if (isSharing) return;
+
+  showStatus('Requesting GPS permission...');
 
   watchId = navigator.geolocation.watchPosition(
-    async (position) => {
-      const now = Date.now();
-
-      // Send updates at most once every 5 seconds
-      if (now - lastUpdateTime < 5000) return;
-      lastUpdateTime = now;
-
-      const { latitude, longitude, accuracy } = position.coords;
-
-      const { error } = await supabase.rpc(
-        "update_delish_delivery_location",
-        {
-          p_order_id: activeOrderId,
-          p_latitude: latitude,
-          p_longitude: longitude,
-          p_accuracy: accuracy
-        }
-      );
-
-      if (error) {
-        showStatus("Location update failed: " + error.message);
-        return;
-      }
-
-      showStatus(
-        "Location sharing is active. Last update: " +
-        new Date().toLocaleTimeString()
-      );
+    position => {
+      isSharing = true;
+      setButtons(true);
+      sendLocation(position);
     },
-    (error) => {
-      showStatus("GPS error: " + error.message);
-    },
+    handleLocationError,
     {
       enableHighAccuracy: true,
       maximumAge: 3000,
       timeout: 20000
     }
   );
+}
 
-  showStatus("GPS started. Waiting for your location...");
-};
-
-// Stop sharing the delivery person's location
-window.stopDelivery = async function () {
+function stopWatching() {
   if (watchId !== null) {
     navigator.geolocation.clearWatch(watchId);
     watchId = null;
   }
 
-  if (!activeOrderId) {
-    showStatus("There is no active delivery.");
-    return;
-  }
+  isSharing = false;
+  setButtons(false);
+}
 
-  const { error } = await supabase.rpc(
-    "stop_delish_delivery_location",
+async function stopDelivery() {
+  if (!isSharing) return;
+
+  if (!confirm('Stop sharing your live delivery location?')) return;
+
+  stopWatching();
+  showStatus('Stopping GPS sharing...');
+
+  const { error } = await db.rpc(
+    'stop_delish_delivery_with_token',
     {
-      p_order_id: activeOrderId
+      p_delivery_token: deliveryToken
     }
   );
 
   if (error) {
-    showStatus("Could not stop sharing: " + error.message);
+    showStatus(
+      'GPS stopped on this phone, but the server could not confirm revocation. Contact the restaurant.'
+    );
     return;
   }
 
-  activeOrderId = null;
-  showStatus("Location sharing has stopped.");
-};
+  showStatus('GPS sharing stopped successfully.');
+}
+
+window.startDelivery = startDelivery;
+window.stopDelivery = stopDelivery;
+
+setButtons(false);
+validatePage();
