@@ -296,14 +296,14 @@ document.getElementById('payment-form').addEventListener('submit', async event =
   message.textContent = 'Submitting your payment reference...';
 
   try {
-    const result = await db.rpc(
-      'submit_delish_payment_reference',
-      {
-        p_order_id: orderId,
-        p_tracking_token: token,
-        p_payment_reference: reference
-      }
-    );
+   const result = await db.rpc(
+  'submit_delish_payment_reference',
+  {
+    p_order_id: orderId,
+    p_tracking_token: token,
+    p_reference: reference
+  }
+);
 
     if (result.error) throw result.error;
 
