@@ -150,3 +150,84 @@ button[data-action="add-to-cart"]:active {
     transition: none;
   }
 }
+/* DE'LISH INTRO ANIMATION */
+#intro-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #07130d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1s ease, visibility 1s ease;
+}
+
+#intro-screen.intro-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.intro-content {
+  text-align: center;
+  animation: introAppear 1.4s ease both;
+}
+
+.intro-logo {
+  color: #f5f0df;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(42px, 12vw, 76px);
+  font-weight: 700;
+  letter-spacing: 9px;
+  animation: logoGlow 2s ease-in-out infinite alternate;
+}
+
+.intro-content p {
+  color: #c9a96e;
+  font-size: 10px;
+  letter-spacing: 5px;
+  margin-top: 12px;
+}
+
+.intro-loader {
+  width: 130px;
+  height: 2px;
+  background: #26372c;
+  margin: 35px auto 0;
+  overflow: hidden;
+}
+
+.intro-loader span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: #c9a96e;
+  animation: introLoading 1.5s ease-in-out infinite;
+}
+
+@keyframes introAppear {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes logoGlow {
+  from {
+    text-shadow: 0 0 5px #c9a96e;
+  }
+  to {
+    text-shadow: 0 0 22px #c9a96e;
+  }
+}
+
+@keyframes introLoading {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(350%); }
+}
