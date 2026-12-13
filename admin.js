@@ -1,5 +1,10 @@
 const cfg = window.DELISH_CONFIG || {};
-const db = window.supabase
+
+const db = (
+  window.supabase &&
+  cfg.SUPABASE_URL &&
+  cfg.SUPABASE_ANON_KEY
+)
   ? window.supabase.createClient(
       cfg.SUPABASE_URL,
       cfg.SUPABASE_ANON_KEY
@@ -12,34 +17,38 @@ const loginCard = document.getElementById('login-card');
 const dashboard = document.getElementById('dashboard');
 const loginMessage = document.getElementById('login-message');
 
-function esc(s) {
-  return String(s ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  }[c]));
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, function (c) {
+    return {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c];
+  });
 }
 
-function money(v) {
-  return 'GH₵' + Number(v).toFixed(2);
+function money(value) {
+  return 'GH₵' + Number(value || 0).toFixed(2);
 }
 
 async function checkSession() {
   if (!db) {
-    loginMessage.textContent = 'Supabase is not configured.';
+    loginMessage.textContent = 'Supabase configuration is missing.';
     return;
   }
 
-  const { data, error } = await db.auth.getSession();
+  const result = await db.auth.getSession();
 
-  if (error) {
-    loginMessage.textContent = error.message;
+  if (result.error) {
+    loginMessage.textContent = result.error.message;
     return;
   }
 
-  if (data.session) showDashboard();
+  if (result.data.session) {
+    showDashboard();
+  }
 }
 
 function showDashboard() {
@@ -49,33 +58,38 @@ function showDashboard() {
 
   loadOrders();
 
-  if (refreshTimer) clearInterval(refreshTimer);
+  if (refreshTimer) {
+    clearInterval(refreshTimer);
+  }
+
   refreshTimer = setInterval(loadOrders, 8000);
 }
 
-document.getElementById('login-form').addEventListener('submit', async e => {
-  e.preventDefault();
+document.getElementById('login-form').addEventListener('submit', async function (event) {
+  event.preventDefault();
 
   if (!db) {
     loginMessage.textContent = 'Supabase is not configured.';
     return;
   }
 
-  const button = e.currentTarget.querySelector('button');
-  const d = new FormData(e.currentTarget);
+  const button = event.currentTarget.querySelector('button');
+  const formData = new FormData(event.currentTarget);
 
   button.disabled = true;
-  loginMessage.textContent = 'Signing in…';
+  loginMessage.textContent = 'Signing in...';
 
   try {
-    const { data, error } = await db.auth.signInWithPassword({
-      email: d.get('email'),
-      password: d.get('password')
+    const result = await db.auth.signInWithPassword({
+      email: formData.get('email'),
+      password: formData.get('password')
     });
 
-    if (error) throw error;
+    if (result.error) throw result.error;
 
-    if (!data.session) throw new Error('No login session created.');
+    if (!result.data.session) {
+      throw new Error('Login session could not be created.');
+    }
 
     loginMessage.textContent = '';
     showDashboard();
@@ -87,11 +101,11 @@ document.getElementById('login-form').addEventListener('submit', async e => {
   }
 });
 
-document.getElementById('logout').addEventListener('click', async () => {
-  const { error } = await db.auth.signOut();
+document.getElementById('logout').addEventListener('click', async function () {
+  const result = await db.auth.signOut();
 
-  if (error) {
-    alert(error.message);
+  if (result.error) {
+    alert(result.error.message);
     return;
   }
 
@@ -99,18 +113,20 @@ document.getElementById('logout').addEventListener('click', async () => {
   loginCard.hidden = false;
   document.getElementById('logout').hidden = true;
 
-  if (refreshTimer) clearInterval(refreshTimer);
+  if (refreshTimer) {
+    clearInterval(refreshTimer);
+  }
 });
 
 document.getElementById('refresh-orders').addEventListener('click', loadOrders);
 async function updateOrder(id, patch) {
-  const { error } = await db
+  const result = await db
     .from('delish_orders')
     .update(patch)
     .eq('id', id);
 
-  if (error) {
-    alert(error.message);
+  if (result.error) {
+    alert(result.error.message);
     return false;
   }
 
@@ -119,15 +135,16 @@ async function updateOrder(id, patch) {
 }
 
 async function startDelivery(id) {
-  const { data: token, error } = await db.rpc(
-    'start_delish_delivery',
-    { p_order_id: id }
-  );
+  const result = await db.rpc('start_delish_delivery', {
+    p_order_id: id
+  });
 
-  if (error) {
-    alert('Could not start delivery: ' + error.message);
+  if (result.error) {
+    alert('Could not start delivery: ' + result.error.message);
     return;
   }
+
+  const token = result.data;
 
   if (!token) {
     alert('Delivery link could not be generated.');
@@ -145,7 +162,7 @@ async function startDelivery(id) {
     alert(
       'DELIVERY STARTED!\n\n' +
       'Rider link copied successfully.\n\n' +
-      'Send this link to your rider:\n' + link
+      link
     );
   } catch (error) {
     prompt('Copy this rider link and send it to your rider:', link);
@@ -159,13 +176,12 @@ async function completeDelivery(id) {
     return;
   }
 
-  const { error } = await db.rpc(
-    'complete_delish_delivery',
-    { p_order_id: id }
-  );
+  const result = await db.rpc('complete_delish_delivery', {
+    p_order_id: id
+  });
 
-  if (error) {
-    alert('Could not complete delivery: ' + error.message);
+  if (result.error) {
+    alert('Could not complete delivery: ' + result.error.message);
     return;
   }
 
@@ -178,19 +194,19 @@ async function loadOrders() {
 
   const list = document.getElementById('orders-list');
 
-  const { data, error } = await db
+  const result = await db
     .from('delish_orders')
     .select('*')
     .order('created_at', { ascending: false })
     .limit(100);
 
-  if (error) {
-    list.innerHTML =
-      <p class="error-text">${esc(error.message)}. Check staff access in Supabase.</p>;
+  if (result.error) {
+    list.textContent =
+      result.error.message + '. Check staff access in Supabase.';
     return;
   }
 
-  const rows = data || [];
+  const rows = result.data || [];
 
   document.getElementById('pending-count').textContent =
     rows.filter(o => o.status === 'pending').length;
@@ -207,19 +223,19 @@ async function loadOrders() {
       'out_for_delivery'
     ].includes(o.status)).length;
 
-  if (!rows.length) {
-    list.innerHTML =
-      '<p class="empty-cart">No orders have been placed yet.</p>';
+  if (rows.length === 0) {
+    list.textContent = 'No orders have been placed yet.';
     return;
   }
 
   list.innerHTML = rows.map(o => {
+
     const items = (o.items || []).map(i =>
       <li>${esc(i.name)} × ${Number(i.qty)} — ${money(i.line_total)}</li>
     ).join('');
 
     const loc = o.latitude && o.longitude
-      ? <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${Number(o.latitude)},${Number(o.longitude)}">Open customer location ↗️</a>
+      ? <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${Number(o.latitude)},${Number(o.longitude)}">Open customer location</a>
       : 'No GPS location shared';
 
     let actions = '';
@@ -262,7 +278,7 @@ async function loadOrders() {
 
     if (o.status === 'out_for_delivery') {
       actions = `
-        <p class="action-hint">Delivery is active. The customer can track the rider when GPS sharing begins.</p>
+        <p class="action-hint">Delivery is active. Waiting for rider GPS sharing.</p>
         <button data-action="complete" class="button green-button">DELIVERED / COMPLETE</button>`;
     }
 
@@ -273,6 +289,7 @@ async function loadOrders() {
             <span class="muted-label">${new Date(o.created_at).toLocaleString()}</span>
             <h3>${esc(o.customer_name)} <small>#${String(o.id).slice(0, 8).toUpperCase()}</small></h3>
           </div>
+
           <span class="status-pill ${esc(o.status)}">
             ${esc(o.status.replaceAll('_', ' ')).toUpperCase()}
           </span>
@@ -286,6 +303,7 @@ async function loadOrders() {
             <p>${esc(o.delivery_address || '')}</p>
             <p>${loc}</p>
           </div>
+
           <div>
             <b>Items</b>
             <ul>${items}</ul>
@@ -313,7 +331,7 @@ async function loadOrders() {
 
   list.querySelectorAll('.staff-order').forEach(card => {
     card.querySelectorAll('button[data-action]').forEach(btn => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', async function () {
         const id = card.dataset.id;
         const action = btn.dataset.action;
         const note = card.querySelector('.staff-note-field').value.trim();
