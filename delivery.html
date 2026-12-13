@@ -2,89 +2,80 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>De'lish | Delivery GPS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10271d">
+  <title>De'lish - Rider GPS</title>
+  <link rel="stylesheet" href="styles.css">
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
     body {
-      margin: 0;
+      background: #10271d;
+      color: white;
+      font-family: Arial, sans-serif;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: #10271d;
-      font-family: Arial, sans-serif;
-      color: white;
+      box-sizing: border-box;
     }
 
     .delivery-card {
       background: white;
       color: #183526;
-      padding: 30px 24px;
+      padding: 30px;
       border-radius: 22px;
       width: 100%;
       max-width: 430px;
       text-align: center;
-      box-shadow: 0 15px 40px rgba(0,0,0,.25);
+      box-shadow: 0 15px 50px #0004;
     }
 
-    .logo {
-      color: #1b7546;
-      font-size: 34px;
-      font-weight: 900;
-      letter-spacing: 3px;
+    .delivery-card h1 {
+      font-size: 32px;
+      margin-bottom: 5px;
     }
 
-    .subtitle {
-      color: #777;
-      margin-bottom: 25px;
+    .delivery-card p {
+      line-height: 1.6;
+      color: #52665a;
     }
 
-    input {
+    .gps-icon {
+      font-size: 55px;
+      margin: 20px 0;
+    }
+
+    .delivery-card button {
       width: 100%;
-      padding: 15px;
-      border: 1px solid #ddd;
+      padding: 16px;
+      border: 0;
       border-radius: 12px;
-      font-size: 15px;
-      margin: 15px 0;
-    }
-
-    button {
-      width: 100%;
-      padding: 15px;
-      border: none;
-      border-radius: 12px;
+      background: #1b7546;
       color: white;
-      font-size: 16px;
       font-weight: bold;
+      font-size: 15px;
       margin-top: 12px;
       cursor: pointer;
     }
 
-    .start {
-      background: #1b7546;
+    .delivery-card button.stop {
+      background: #a83232;
     }
 
-    .stop {
-      background: #b83232;
+    .delivery-card button:disabled {
+      opacity: .5;
     }
 
     #status {
-      background: #f1f5f2;
-      padding: 14px;
+      background: #f0f6f1;
+      padding: 15px;
       border-radius: 12px;
-      margin-top: 22px;
+      margin-top: 20px;
       font-size: 14px;
-      line-height: 1.5;
     }
 
-    .notice {
-      color: #777;
+    .privacy {
       font-size: 12px;
       margin-top: 18px;
     }
@@ -92,36 +83,39 @@
 </head>
 
 <body>
-  <main class="delivery-card">
-    <div class="logo">DE'LISH</div>
-    <h2>Delivery GPS</h2>
 
-    <p class="subtitle">
-      Share your live location while delivering an order.
+  <main class="delivery-card">
+    <h1>DE'LISH</h1>
+    <h2>Rider GPS Tracking</h2>
+
+    <div class="gps-icon">📍</div>
+
+    <p>
+      Start sharing your live location so the customer
+      and restaurant can follow the delivery.
     </p>
 
-    <input
-      id="orderId"
-      type="text"
-      placeholder="Enter order UUID"
-      autocomplete="off"
-    >
-
-    <button class="start" onclick="startDelivery()">
-      Start Delivery
+    <button id="start-button" onclick="startDelivery()">
+      START GPS SHARING
     </button>
 
-    <button class="stop" onclick="stopDelivery()">
-      Stop Sharing
+    <button id="stop-button" class="stop" onclick="stopDelivery()" disabled>
+      STOP GPS SHARING
     </button>
 
-    <p id="status">Waiting to start delivery...</p>
+    <div id="status" role="status" aria-live="polite">
+      Checking your delivery link...
+    </div>
 
-    <p class="notice">
-      Keep this page open and allow location access during delivery.
+    <p class="privacy">
+      Your location is shared only while delivery tracking is active.
+      You can stop sharing at any time.
     </p>
   </main>
 
-  <script type="module" src="delivery.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="delivery.js"></script>
+
 </body>
 </html>
