@@ -1,1 +1,250 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07130d"><title>Track your order | De'lish</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head><body class="portal-body"><header class="portal-header"><a class="brand" href="index.html"><span class="brand-icon">D<span>’</span></span><span>De'lish<small>WHERE TASTE BEGINS</small></span></a><a href="index.html#menu">BACK TO MENU ↗</a></header><main class="portal-main"><p class="eyebrow">YOUR DE’LISH ORDER</p><h1>Order <em>tracking.</em></h1><p class="portal-intro">Your order is sent to our reception team. Payment becomes available only after the restaurant accepts it.</p><section class="portal-card"><div class="portal-card-top"><div><span class="muted-label">ORDER NUMBER</span><strong id="order-number">Loading…</strong></div><span id="order-status" class="status-pill">CHECKING</span></div><div id="status-message" class="status-message" aria-live="polite">Connecting to De'lish…</div><div id="order-summary" class="order-summary"></div><div id="payment-area" hidden><div class="payment-box"><b>ORDER ACCEPTED — PAY BY MOBILE MONEY</b><p>Send the exact total below to the restaurant's confirmed MoMo number. Use your order number as the payment description if your MoMo app allows it.</p><div class="momo-number"><span>De'lish MoMo number</span><strong>056 004 4444</strong></div><div class="momo-number"><span>Amount to pay</span><strong id="payment-total">GH₵0.00</strong></div><form id="payment-form" class="checkout-form"><label>MoMo transaction reference<input name="reference" required placeholder="Enter the transaction ID"></label><button class="button green-button" type="submit">SUBMIT PAYMENT REFERENCE ↗</button><p id="payment-message" class="checkout-note" role="status"></p></form></div></div><div id="progress-area" class="progress-area"></div></section><p class="portal-help">Need help? <a href="https://wa.me/233560044444" target="_blank" rel="noopener">Contact De'lish on WhatsApp ↗</a></p></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="order.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07130d">
+
+  <title>Track your order | De'lish</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Leaflet map styles -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  >
+
+  <style>
+    #delivery-tracking {
+      margin-top: 24px;
+    }
+
+    .tracking-heading {
+      margin-bottom: 16px;
+    }
+
+    .tracking-heading h2 {
+      font-family: 'Playfair Display', serif;
+      margin-bottom: 6px;
+    }
+
+    .tracking-heading p {
+      color: #777;
+      font-size: 14px;
+    }
+
+    #delivery-map {
+      width: 100%;
+      height: 350px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #e8eee9;
+      z-index: 1;
+    }
+
+    .rider-location-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f0f6f1;
+      padding: 16px;
+      border-radius: 14px;
+      margin-top: 14px;
+    }
+
+    .rider-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #1b7546;
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+      flex-shrink: 0;
+    }
+
+    .rider-location-info strong {
+      display: block;
+      color: #183526;
+      margin-bottom: 4px;
+    }
+
+    .rider-location-info span {
+      font-size: 13px;
+      color: #68776d;
+    }
+
+    .tracking-note {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #777;
+      line-height: 1.6;
+    }
+
+    .delivery-progress {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+      margin: 18px 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1b7546;
+    }
+
+    .delivery-progress .pulse {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #1b7546;
+      animation: riderPulse 1.5s infinite;
+    }
+
+    @keyframes riderPulse {
+      0% { box-shadow: 0 0 0 0 rgba(27,117,70,.5); }
+      70% { box-shadow: 0 0 0 10px rgba(27,117,70,0); }
+      100% { box-shadow: 0 0 0 0 rgba(27,117,70,0); }
+    }
+
+    @media(max-width:600px) {
+      #delivery-map {
+        height: 300px;
+      }
+    }
+  </style>
+</head>
+
+<body class="portal-body">
+
+  <header class="portal-header">
+    <a class="brand" href="index.html">
+      <span class="brand-icon">D<span>’</span></span>
+      <span>De'lish<small>WHERE TASTE BEGINS</small></span>
+    </a>
+    <a href="index.html#menu">BACK TO MENU ↗️</a>
+  </header>
+
+  <main class="portal-main">
+
+    <p class="eyebrow">YOUR DE’LISH ORDER</p>
+    <h1>Order <em>tracking.</em></h1>
+
+    <p class="portal-intro">
+      Your order is sent to our reception team. Payment becomes available only after the restaurant accepts it.
+    </p>
+
+    <section class="portal-card">
+
+      <div class="portal-card-top">
+        <div>
+          <span class="muted-label">ORDER NUMBER</span>
+          <strong id="order-number">Loading…</strong>
+        </div>
+
+        <span id="order-status" class="status-pill">CHECKING</span>
+      </div>
+
+      <div id="status-message" class="status-message" aria-live="polite">
+        Connecting to De'lish…
+      </div>
+
+      <!-- Order summary -->
+      <div id="order-summary" class="order-summary"></div>
+
+      <!-- Payment section -->
+      <div id="payment-area" hidden>
+        <div class="payment-box">
+
+          <b>ORDER ACCEPTED — PAY BY MOBILE MONEY</b>
+
+          <p>
+            Send the exact total below to the restaurant's confirmed MoMo number.
+            Use your order number as the payment description if your MoMo app allows it.
+          </p>
+
+          <div class="momo-number">
+            <span>De'lish MoMo number</span>
+            <strong>056 004 4444</strong>
+          </div>
+
+          <div class="momo-number">
+            <span>Amount to pay</span>
+            <strong id="payment-total">GH₵0.00</strong>
+          </div>
+
+          <form id="payment-form" class="checkout-form">
+            <label>
+              MoMo transaction reference
+              <input name="reference" required placeholder="Enter the transaction ID">
+            </label>
+
+            <button class="button green-button" type="submit">
+              SUBMIT PAYMENT REFERENCE ↗️
+            </button>
+
+            <p id="payment-message" class="checkout-note" role="status"></p>
+          </form>
+
+        </div>
+      </div>
+
+      <!-- Delivery tracking: hidden until delivery starts -->
+      <section id="delivery-tracking" hidden>
+
+        <div class="tracking-heading">
+          <p class="eyebrow">DE'LISH DELIVERY</p>
+          <h2>Your order is on its way!</h2>
+          <p>Follow your rider's location on the map below.</p>
+        </div>
+
+        <div class="delivery-progress">
+          <span class="pulse"></span>
+          <span id="rider-status">WAITING FOR RIDER LOCATION</span>
+        </div>
+
+        <div id="delivery-map"></div>
+
+        <div class="rider-location-info">
+          <div class="rider-icon">🛵</div>
+          <div>
+            <strong>De'lish delivery rider</strong>
+            <span id="rider-update">Waiting for GPS location...</span>
+          </div>
+        </div>
+
+        <p class="tracking-note">
+          Rider location updates depend on GPS, internet connection and location permission.
+        </p>
+
+      </section>
+
+      <!-- Staff message / order progress -->
+      <div id="progress-area" class="progress-area"></div>
+
+    </section>
+
+    <p class="portal-help">
+      Need help?
+      <a href="https://wa.me/233560044444" target="_blank" rel="noopener">
+        Contact De'lish on WhatsApp ↗️
+      </a>
+    </p>
+
+  </main>
+
+  <!-- Leaflet map library -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Existing Supabase configuration -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+
+  <!-- Customer tracking logic -->
+  <script src="order.js"></script>
+
+</body>
+</html>
