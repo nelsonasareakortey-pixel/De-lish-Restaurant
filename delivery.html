@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>De'lish | Delivery GPS</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #10271d;
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+
+    .delivery-card {
+      background: white;
+      color: #183526;
+      padding: 30px 24px;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 430px;
+      text-align: center;
+      box-shadow: 0 15px 40px rgba(0,0,0,.25);
+    }
+
+    .logo {
+      color: #1b7546;
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: 3px;
+    }
+
+    .subtitle {
+      color: #777;
+      margin-bottom: 25px;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      font-size: 15px;
+      margin: 15px 0;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: 12px;
+      cursor: pointer;
+    }
+
+    .start {
+      background: #1b7546;
+    }
+
+    .stop {
+      background: #b83232;
+    }
+
+    #status {
+      background: #f1f5f2;
+      padding: 14px;
+      border-radius: 12px;
+      margin-top: 22px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .notice {
+      color: #777;
+      font-size: 12px;
+      margin-top: 18px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="delivery-card">
+    <div class="logo">DE'LISH</div>
+    <h2>Delivery GPS</h2>
+
+    <p class="subtitle">
+      Share your live location while delivering an order.
+    </p>
+
+    <input
+      id="orderId"
+      type="text"
+      placeholder="Enter order UUID"
+      autocomplete="off"
+    >
+
+    <button class="start" onclick="startDelivery()">
+      Start Delivery
+    </button>
+
+    <button class="stop" onclick="stopDelivery()">
+      Stop Sharing
+    </button>
+
+    <p id="status">Waiting to start delivery...</p>
+
+    <p class="notice">
+      Keep this page open and allow location access during delivery.
+    </p>
+  </main>
+
+  <script type="module" src="delivery.js"></script>
+</body>
+</html>
