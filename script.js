@@ -64,3 +64,18 @@ document.getElementById('checkout-form').addEventListener('submit',async event=>
    window.location.href=`order.html?id=${encodeURIComponent(order.order_id)}&token=${encodeURIComponent(order.tracking_token)}`;
  }catch(error){console.error(error);status.textContent=error.message||'Could not submit your order. Please try again.';submit.disabled=false;submit.textContent='SUBMIT ORDER FOR ACCEPTANCE ↗';}
 });
+// DE'LISH INTRO SCREEN
+window.addEventListener('load', () => {
+  const intro = document.getElementById('intro-screen');
+
+  if (!intro) return;
+
+  setTimeout(() => {
+    intro.classList.add('intro-hidden');
+
+    setTimeout(() => {
+      intro.remove();
+    }, 1000);
+
+  }, 2500);
+});
