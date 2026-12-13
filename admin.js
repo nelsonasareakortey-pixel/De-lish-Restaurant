@@ -1,5 +1,4 @@
 const cfg = window.DELISH_CONFIG || {};
-
 const db = (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase)
   ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
   : null;
@@ -12,8 +11,7 @@ const loginMessage = document.getElementById('login-message');
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;',
-    '"': '&quot;', "'": '&#39;'
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
 }
 
@@ -35,7 +33,6 @@ function showDashboard() {
   loginCard.hidden = true;
   dashboard.hidden = false;
   document.getElementById('logout').hidden = false;
-
   loadOrders();
 
   if (refreshTimer) clearInterval(refreshTimer);
@@ -69,7 +66,6 @@ document.getElementById('login-form').addEventListener('submit', async e => {
 
 document.getElementById('logout').addEventListener('click', async () => {
   await db.auth.signOut();
-
   dashboard.hidden = true;
   loginCard.hidden = false;
   document.getElementById('logout').hidden = true;
@@ -92,6 +88,58 @@ async function updateOrder(id, patch) {
 
   await loadOrders();
   return true;
+}
+
+// Generate a temporary rider link when the receptionist starts delivery.
+async function startDelivery(id) {
+  const { data: token, error } = await db.rpc('start_delish_delivery', {
+    p_order_id: id
+  });
+
+  if (error) {
+    alert('Could not start delivery: ' + error.message);
+    return;
+  }
+
+  if (!token) {
+    alert('The delivery link could not be generated.');
+    return;
+  }
+
+  const riderUrl = new URL('delivery.html', window.location.href);
+  riderUrl.searchParams.set('token', token);
+
+  const link = riderUrl.toString();
+
+  try {
+    await navigator.clipboard.writeText(link);
+    alert(
+      'DELIVERY STARTED!\n\n' +
+      'The rider link has been copied.\n\n' +
+      'Send this link to your rider:\n' + link
+    );
+  } catch (err) {
+    prompt('Copy this temporary rider link and send it to your rider:', link);
+  }
+
+  await loadOrders();
+}
+
+// Complete delivery and revoke the rider's temporary access.
+async function completeDelivery(id) {
+  if (!confirm('Confirm that this order has been delivered?')) return;
+
+  const { error } = await db.rpc('complete_delish_delivery', {
+    p_order_id: id
+  });
+
+  if (error) {
+    alert('Could not complete delivery: ' + error.message);
+    return;
+  }
+
+  alert('Delivery completed. Rider GPS access has been stopped.');
+  await loadOrders();
 }
 
 async function loadOrders() {
@@ -119,13 +167,7 @@ async function loadOrders() {
     rows.filter(o => o.status === 'payment_submitted').length;
 
   document.getElementById('active-count').textContent =
-    rows.filter(o => [
-      'accepted',
-      'payment_confirmed',
-      'preparing',
-      'ready',
-      'out_for_delivery'
-    ].includes(o.status)).length;
+    rows.filter(o => ['accepted', 'payment_confirmed', 'preparing', 'ready', 'out_for_delivery'].includes(o.status)).length;
 
   if (!rows.length) {
     list.innerHTML = '<p class="empty-cart">No orders have been placed yet.</p>';
@@ -138,7 +180,7 @@ async function loadOrders() {
     ).join('');
 
     const loc = o.latitude && o.longitude
-      ? <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${o.latitude},${o.longitude}">Open customer delivery address ↗️</a>
+      ? <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${o.latitude},${o.longitude}">Open customer live location ↗️</a>
       : 'No GPS location shared';
 
     let actions = '';
@@ -172,17 +214,17 @@ async function loadOrders() {
     }
 
     if (o.status === 'ready' && o.fulfilment === 'Pickup') {
-      actions = <button data-action="complete" class="button green-button">COLLECTED / COMPLETE</button>;
+      actions = <button data-action="complete-pickup" class="button green-button">COLLECTED / COMPLETE</button>;
     }
 
     if (o.status === 'out_for_delivery') {
       actions = `
-        <p class="action-hint">Delivery tracking is active for this order.</p>
+        <p class="action-hint">Delivery is active. The customer can track the rider when GPS sharing begins.</p>
         <button data-action="complete" class="button green-button">DELIVERED / COMPLETE</button>`;
     }
 
     return `
-      <article class="staff-order" data-id="${o.id}">
+      <article class="staff-order" data-id="${esc(o.id)}">
         <div class="staff-order-head">
           <div>
             <span class="muted-label">${new Date(o.created_at).toLocaleString()}</span>
@@ -228,6 +270,8 @@ async function loadOrders() {
         const action = btn.dataset.action;
         const note = card.querySelector('.staff-note-field').value.trim();
 
+        btn.disabled = true;
+
         const patches = {
           accept: { status: 'accepted' },
           reject: { status: 'rejected' },
@@ -239,23 +283,29 @@ async function loadOrders() {
           },
           preparing: { status: 'preparing' },
           ready: { status: 'ready' },
-          out: { status: 'out_for_delivery' },
-          complete: { status: 'completed' },
+          'complete-pickup': { status: 'completed' },
           'save-note': { staff_note: note }
         };
 
-        if (action === 'reject' && !confirm('Reject this order?')) return;
+        if (action === 'reject' && !confirm('Reject this order?')) {
+          btn.disabled = false;
+          return;
+        }
 
-        if (action === 'out' && !confirm('Mark this order as out for delivery?')) return;
+        if (action === 'out') {
+          await startDelivery(id);
+          return;
+        }
 
-        btn.disabled = true;
+        if (action === 'complete') {
+          await completeDelivery(id);
+          return;
+        }
 
-        const success = await updateOrder(id, {
+        await updateOrder(id, {
           ...patches[action],
           updated_at: new Date().toISOString()
         });
-
-        if (!success) btn.disabled = false;
       });
     });
   });
