@@ -222,8 +222,7 @@ async function loadOrders() {
       'ready',
       'out_for_delivery'
     ].includes(o.status)).length;
-
-  if (rows.length === 0) {
+if (rows.length === 0) {
     list.textContent = 'No orders have been placed yet.';
     return;
   }
@@ -236,9 +235,7 @@ async function loadOrders() {
 
     const loc = o.latitude && o.longitude
       ? <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${Number(o.latitude)},${Number(o.longitude)}">Open customer location</a>
-      : 'No GPS location shared';
-
-    let actions = '';
+      : 'No GPS location shared';    let actions = '';
 
     if (o.status === 'pending') {
       actions = `
