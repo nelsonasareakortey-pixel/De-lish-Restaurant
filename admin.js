@@ -154,7 +154,7 @@ async function loadOrders() {
     .limit(100);
 
   if (error) {
-    list.innerHTML = <p class="error-text">${esc(error.message)}. Confirm that this login is added to restaurant_staff in Supabase.</p>;
+    list.innerHTML = `<p class="error-text">${esc(error.message)}. Confirm that this login is added to restaurant_staff in Supabase.</p>`;
     return;
   }
 
