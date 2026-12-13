@@ -1,7 +1,14 @@
 const cfg = window.DELISH_CONFIG || {};
 
-const db = (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase)
-  ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
+const db = (
+  cfg.SUPABASE_URL &&
+  cfg.SUPABASE_ANON_KEY &&
+  window.supabase
+)
+  ? window.supabase.createClient(
+      cfg.SUPABASE_URL,
+      cfg.SUPABASE_ANON_KEY
+    )
   : null;
 
 const params = new URLSearchParams(location.search);
@@ -16,18 +23,18 @@ let lastLocation = null;
 
 const statusText = {
   pending: 'Waiting for the receptionist to review your order.',
-  accepted: 'Your order has been accepted. You can now pay by Mobile Money.',
-  rejected: 'Sorry, the restaurant could not accept this order. Please contact the team.',
-  payment_submitted: 'Your payment reference has been sent. The receptionist will verify it.',
-  payment_confirmed: 'Payment confirmed. The kitchen will begin preparing your order.',
+  accepted: 'Your order has been accepted. Please pay by Mobile Money.',
+  rejected: 'Sorry, the restaurant could not accept this order.',
+  payment_submitted: 'Your payment reference has been submitted. Waiting for verification.',
+  payment_confirmed: 'Payment confirmed! Your order will now be prepared.',
   preparing: 'Your food is being prepared.',
-  ready: 'Your order is ready for collection.',
-  out_for_delivery: 'Your order is on its way! Follow your rider on the map below.',
-  completed: 'Order completed. Thank you for choosing De\'lish!'
+  ready: 'Your order is ready.',
+  out_for_delivery: 'Your order is on its way! Follow your rider below.',
+  completed: 'Your order is complete. Thank you for choosing De\'lish!'
 };
 
-function money(v) {
-  return 'GH₵' + Number(v).toFixed(2);
+function money(value) {
+  return 'GH₵' + Number(value || 0).toFixed(2);
 }
 
 function setStatus(status) {
@@ -42,7 +49,6 @@ function setStatus(status) {
   document.getElementById('status-message').textContent =
     statusText[status] || 'Your order status is being updated.';
 }
-
 function initializeMap() {
   const section = document.getElementById('delivery-tracking');
 
@@ -66,13 +72,15 @@ function initializeMap() {
 }
 
 function hideMap() {
-  document.getElementById('delivery-tracking').hidden = true;
+  const section = document.getElementById('delivery-tracking');
+
+  if (section) section.hidden = true;
 }
 
 async function refreshRiderLocation() {
   if (!db || !orderId || !token) return;
 
-  const { data, error } = await db.rpc(
+  const result = await db.rpc(
     'get_delish_delivery_location',
     {
       p_order_id: orderId,
@@ -80,13 +88,14 @@ async function refreshRiderLocation() {
     }
   );
 
-  if (error) {
-    console.error('Rider location error:', error);
+  if (result.error) {
+    console.error('Rider location error:', result.error);
     document.getElementById('rider-update').textContent =
       'Unable to retrieve rider location. Retrying...';
     return;
   }
 
+  const data = result.data;
   const riderStatus = document.getElementById('rider-status');
   const riderUpdate = document.getElementById('rider-update');
 
@@ -119,9 +128,11 @@ async function refreshRiderLocation() {
     riderMarker.setLatLng(position);
   }
 
-  if (!lastLocation ||
-      lastLocation[0] !== lat ||
-      lastLocation[1] !== lng) {
+  if (
+    !lastLocation ||
+    lastLocation[0] !== lat ||
+    lastLocation[1] !== lng
+  ) {
     deliveryMap.setView(position, 16);
     lastLocation = position;
   }
@@ -137,15 +148,14 @@ function showDeliveryFinished() {
 
   if (section) section.hidden = true;
 }
-
 async function refresh() {
   if (!db || !orderId || !token) {
     document.getElementById('status-message').textContent =
-      'This tracking link is incomplete. Please use the link provided after submitting your order.';
+      'This tracking link is incomplete. Please check your order link.';
     return;
   }
 
-  const { data, error } = await db.rpc(
+  const result = await db.rpc(
     'get_delish_order_status',
     {
       p_order_id: orderId,
@@ -153,16 +163,19 @@ async function refresh() {
     }
   );
 
-  if (error) {
-    console.error(error);
+  if (result.error) {
+    console.error(result.error);
+
     document.getElementById('status-message').textContent =
       'Unable to load your order. Please refresh or contact the restaurant.';
     return;
   }
 
+  const data = result.data;
+
   if (!data) {
     document.getElementById('status-message').textContent =
-      'Order not found. Check the tracking link.';
+      'Order not found. Please check your tracking link.';
     return;
   }
 
@@ -175,6 +188,7 @@ async function refresh() {
 
   document.getElementById('order-summary').innerHTML = `
     <h3>Order summary</h3>
+
     ${(data.items || []).map(i => `
       <div class="summary-line">
         <span>${String(i.name).replace(/[&<>]/g, c => ({
@@ -185,10 +199,12 @@ async function refresh() {
         <b>${money(i.line_total)}</b>
       </div>
     `).join('')}
+
     <div class="summary-line total-line">
       <span>Total</span>
       <b>${money(data.total)}</b>
     </div>
+
     <p class="summary-meta">
       ${data.fulfilment === 'Delivery' ? 'Delivery' : 'Collection'}
       · ${new Date(data.created_at).toLocaleString()}
@@ -197,15 +213,12 @@ async function refresh() {
 
   const pay = document.getElementById('payment-area');
 
-  pay.hidden = ![
+  const paymentAllowed = [
     'accepted',
-    'payment_submitted',
-    'payment_confirmed',
-    'preparing',
-    'ready',
-    'out_for_delivery',
-    'completed'
+    'payment_submitted'
   ].includes(data.status);
+
+  pay.hidden = !paymentAllowed;
 
   document.getElementById('payment-total').textContent =
     money(data.total);
@@ -216,28 +229,38 @@ async function refresh() {
   const refButton =
     document.querySelector('#payment-form button');
 
-  if (data.payment_reference) {
-    refInput.value = data.payment_reference;
+  if (data.status === 'payment_submitted') {
+    refInput.value = data.payment_reference || '';
     refInput.disabled = true;
     refButton.disabled = true;
 
     document.getElementById('payment-message').textContent =
-      'Payment reference received. Waiting for restaurant verification.';
-  } else {
+      'Your payment reference has been submitted. Waiting for receptionist confirmation.';
+
+  } else if (data.status === 'accepted') {
     refInput.value = '';
     refInput.disabled = false;
     refButton.disabled = false;
 
-    document.getElementById('payment-message').textContent = '';
+    document.getElementById('payment-message').textContent =
+      'Please complete your Mobile Money payment and enter your reference number.';
+
+  } else {
+    refInput.disabled = true;
+    refButton.disabled = true;
   }
 
   document.getElementById('progress-area').textContent =
-    data.staff_note ? Message from De'lish: ${data.staff_note} : '';
+    data.staff_note
+      ? 'Message from De\'lish: ' + data.staff_note
+      : '';
 
   const tracking = document.getElementById('delivery-tracking');
 
-  if (data.status === 'out_for_delivery' &&
-      data.fulfilment === 'Delivery') {
+  if (
+    data.status === 'out_for_delivery' &&
+    data.fulfilment === 'Delivery'
+  ) {
     tracking.hidden = false;
     initializeMap();
     await refreshRiderLocation();
@@ -249,46 +272,54 @@ async function refresh() {
     showDeliveryFinished();
   }
 }
+document.getElementById('payment-form').addEventListener('submit', async event => {
+  event.preventDefault();
 
-document.getElementById('payment-form').addEventListener(
-  'submit',
-  async e => {
-    e.preventDefault();
+  const form = event.currentTarget;
+  const message = document.getElementById('payment-message');
+  const button = form.querySelector('button');
 
-    const message = document.getElementById('payment-message');
-    const button = e.currentTarget.querySelector('button');
-
-    button.disabled = true;
-    message.textContent = 'Submitting reference…';
-
-    try {
-      const reference =
-        new FormData(e.currentTarget).get('reference');
-
-      const { error } = await db.rpc(
-        'submit_delish_payment_reference',
-        {
-          p_order_id: orderId,
-          p_tracking_token: token,
-          p_reference: reference
-        }
-      );
-
-      if (error) throw error;
-
-      message.textContent =
-        'Reference submitted. The receptionist will verify your payment.';
-
-      await refresh();
-
-    } catch (err) {
-      message.textContent =
-        err.message || 'Could not submit the reference.';
-
-      button.disabled = false;
-    }
+  if (!db || !orderId || !token) {
+    message.textContent = 'Invalid order link. Please contact the restaurant.';
+    return;
   }
-);
+
+  const data = new FormData(form);
+  const reference = String(data.get('reference') || '').trim();
+
+  if (!reference) {
+    message.textContent = 'Please enter your Mobile Money reference.';
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = 'Submitting your payment reference...';
+
+  try {
+    const result = await db.rpc(
+      'submit_delish_payment_reference',
+      {
+        p_order_id: orderId,
+        p_tracking_token: token,
+        p_payment_reference: reference
+      }
+    );
+
+    if (result.error) throw result.error;
+
+    message.textContent =
+      'Reference submitted successfully. Waiting for the receptionist to confirm your payment.';
+
+    await refresh();
+
+  } catch (error) {
+    console.error(error);
+    message.textContent =
+      error.message || 'Could not submit your reference. Please try again.';
+
+    button.disabled = false;
+  }
+});
 
 refresh();
 
