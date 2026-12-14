@@ -1,3 +1,5 @@
+document.getElementById('login-message').textContent =
+  'Owner JavaScript is running.';
 const cfg = window.DELISH_CONFIG || {};
 
 const db = window.supabase.createClient(
