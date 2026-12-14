@@ -3,178 +3,150 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#07130d">
+<meta name="theme-color" content="#10251b">
 <title>De'lish | Owner Dashboard</title>
-
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#07130d;
-  color:#fff;
-}
-header{
-  padding:20px;
-  background:#102319;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  border-bottom:1px solid #294532;
-}
-.logo{color:#e8bd65;font-size:23px;font-weight:bold}
-.container{max-width:1100px;margin:30px auto;padding:15px}
-.card{
-  background:#102319;
-  border:1px solid #294532;
-  border-radius:14px;
-  padding:22px;
-  margin-bottom:20px;
-}
-h2{color:#e8bd65}
-input,select,textarea{
-  width:100%;
-  padding:13px;
-  margin:8px 0 15px;
-  border-radius:8px;
-  border:1px solid #49614e;
-  background:#07130d;
-  color:white;
-}
-button{
-  padding:12px 18px;
-  border:0;
-  border-radius:8px;
-  background:#e8bd65;
-  color:#07130d;
-  font-weight:bold;
-  cursor:pointer;
-}
-button:disabled{opacity:.5}
-.secondary{background:#294532;color:white}
-.danger{background:#8e3434;color:white}
-.hidden{display:none!important}
-.message{margin:12px 0;color:#e8bd65}
-table{width:100%;border-collapse:collapse;min-width:600px}
-th,td{padding:13px;text-align:left;border-bottom:1px solid #294532}
-th{color:#e8bd65}
+body{margin:0;font-family:'DM Sans',sans-serif;background:#f4f6f2;color:#17251c}
+button,input{font:inherit}
+.login-page{min-height:100vh;display:grid;place-items:center;padding:22px;background:#10251b}
+.login-card{background:white;padding:30px;border-radius:22px;width:100%;max-width:410px}
+.logo{font-size:29px;font-weight:800;color:#174b31}
+.logo span{color:#c89c43}
+.login-card h2{margin-bottom:5px}
+.muted{color:#78847c;font-size:14px}
+input{width:100%;padding:14px;border:1px solid #dce3dc;border-radius:10px;margin:8px 0 16px;outline:none}
+input:focus{border-color:#27794b}
+button{border:0;border-radius:10px;padding:13px 18px;background:#185b38;color:white;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6}
+.full{width:100%}
+.message{font-size:13px;margin-top:12px;color:#a33}
+#dashboard{display:none;min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:#10251b;color:white;padding:25px 18px}
+.sidebar .logo{color:white;margin-bottom:35px}
+.nav{display:block;width:100%;text-align:left;background:transparent;color:#d8e5dc;margin:6px 0;padding:13px}
+.nav.active,.nav:hover{background:#254735}
+.main{margin-left:245px;padding:28px;max-width:1500px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.card,.panel{background:white;border-radius:16px;padding:20px;box-shadow:0 3px 15px #142b1610}
+.card small{color:#78847c}
+.card h2{margin:12px 0 0;font-size:26px}
+.panel{margin-top:20px}
+.panel h3{margin-top:0}
+.section{display:none}
+.section.active{display:block}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.action{display:flex;gap:10px;flex-wrap:wrap}
+.secondary{background:#e9efe9;color:#185b38}
 .table-wrap{overflow-x:auto}
-.food-img{width:55px;height:55px;object-fit:cover;border-radius:8px}
-.actions{display:flex;gap:8px}
-@media(max-width:600px){
- .container{margin:12px auto}
- .card{padding:15px}
- header{padding:15px}
+table{width:100%;border-collapse:collapse;min-width:500px}
+td,th{text-align:left;padding:13px;border-bottom:1px solid #edf0ec;font-size:13px}
+@media(max-width:850px){
+.sidebar{position:relative;width:100%;height:auto;padding:16px}
+.sidebar .logo{margin-bottom:10px}
+.nav{display:inline-block;width:auto;padding:9px;font-size:12px}
+.main{margin:0;padding:17px}
+.cards{grid-template-columns:repeat(2,1fr)}
+.top{align-items:flex-start}
+.row{grid-template-columns:1fr}
 }
 </style>
 </head>
-
 <body>
 
-<header>
-  <div class="logo">DE'LISH OWNER</div>
-  <button id="logout-btn" class="secondary hidden">Logout</button>
-</header>
-
-<div class="container">
-
-  <section id="login-section" class="card">
-    <h2>Owner Login</h2>
-    <p>Sign in to manage your restaurant.</p>
-
+<div id="login-section" class="login-page">
+  <div class="login-card">
+    <div class="logo">De'lish<span>.</span></div>
+    <p class="muted">RESTAURANT MANAGEMENT</p>
+    <h2>Welcome back</h2>
+    <p class="muted">Sign in to manage your restaurant.</p>
     <form id="login-form">
       <label>Email address</label>
-      <input type="email" id="email" required>
-
+      <input id="email" type="email" placeholder="Owner email" required>
       <label>Password</label>
-      <input type="password" id="password" required>
-
-      <button type="submit" id="login-btn">Sign In</button>
+      <input id="password" type="password" placeholder="Your password" required>
+      <button id="login-btn" class="full" type="submit">Sign In</button>
     </form>
-
     <p id="login-message" class="message"></p>
-  </section>
+  </div>
+</div>
 
-  <section id="dashboard" class="hidden">
+<div id="dashboard">
+  <aside class="sidebar">
+    <div class="logo">De'lish<span>.</span></div>
+    <button class="nav active" data-section="overview">Overview</button>
+    <button class="nav" data-section="menu">Menu management</button>
+    <button class="nav" data-section="inventory">Inventory</button>
+    <button class="nav" data-section="staff">Staff management</button>
+    <button class="nav" data-section="reports">Reports</button>
+    <button id="logout-btn" class="nav">Sign out</button>
+  </aside>
 
-    <div class="card">
-      <h2>Welcome, Restaurant Owner</h2>
-      <p>Manage your De'lish restaurant menu.</p>
-    </div>
-
-    <div class="card">
-      <h2>Menu Management</h2>
-      <p>Add dishes, update prices and control menu availability.</p>
-
-      <form id="menu-form">
-        <input type="hidden" id="item-id">
-
-        <label>Dish name</label>
-        <input type="text" id="dish-name" required>
-
-        <label>Description</label>
-        <textarea id="dish-description" rows="3"></textarea>
-
-        <label>Category</label>
-        <select id="dish-category" required>
-          <option value="">Loading categories...</option>
-        </select>
-
-        <label>Price (GH₵)</label>
-        <input type="number" id="dish-price" min="0" step="0.01" required>
-
-        <label>Food image URL</label>
-        <input type="url" id="dish-image" placeholder="https://example.com/food.jpg">
-
-        <label>Display order</label>
-        <input type="number" id="dish-order" value="0">
-
-        <button type="submit" id="save-dish">Add Dish</button>
-        <button type="button" id="cancel-edit" class="secondary hidden">Cancel Edit</button>
-      </form>
-
-      <p id="menu-message" class="message"></p>
-    </div>
-
-    <div class="card">
-      <h2>Existing Dishes</h2>
-      <button id="refresh-menu" class="secondary">Refresh Menu</button>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Image</th>
-              <th>Dish</th>
-              <th>Price</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="menu-list">
-            <tr><td colspan="5">Loading menu...</td></tr>
-          </tbody>
-        </table>
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1 id="page-title">Overview</h1>
+        <p class="muted">Welcome to your restaurant control centre.</p>
       </div>
+      <strong>OWNER</strong>
     </div>
 
-  </section>
+    <section id="overview" class="section active">
+      <div class="cards">
+        <div class="card"><small>Total orders</small><h2 id="total-orders">—</h2></div>
+        <div class="card"><small>Menu dishes</small><h2 id="total-dishes">—</h2></div>
+        <div class="card"><small>Inventory items</small><h2 id="total-stock">—</h2></div>
+        <div class="card"><small>Account status</small><h2 style="font-size:18px">Active</h2></div>
+      </div>
+      <div class="panel">
+        <h3>Restaurant overview</h3>
+        <p class="muted">Your restaurant management tools are ready.</p>
+      </div>
+    </section>
 
+    <section id="menu" class="section">
+      <div class="panel">
+        <h3>Menu management</h3>
+        <p class="muted">Add dishes, update prices and manage availability.</p>
+        <div class="action">
+          <button id="refresh-menu" class="secondary">Refresh menu</button>
+          <button id="new-dish">Add new dish</button>
+        </div>
+        <form id="menu-form" style="display:none;margin-top:20px">
+          <input id="item-id" type="hidden">
+          <label>Dish name</label><input id="dish-name" required>
+          <label>Description</label><input id="dish-description">
+          <label>Category</label><select id="dish-category" style="width:100%;padding:13px;margin:8px 0 16px;border:1px solid #dce3dc;border-radius:10px"></select>
+          <label>Price (GH₵)</label><input id="dish-price" type="number" min="0" step="0.01" required>
+          <label>Image URL</label><input id="dish-image" type="url">
+          <label>Display order</label><input id="dish-order" type="number" value="0">
+          <div class="action">
+            <button id="save-dish" type="submit">Save dish</button>
+            <button id="cancel-edit" type="button" class="secondary">Cancel</button>
+          </div>
+        </form>
+        <p id="menu-message" class="message"></p>
+        <div id="menu-list" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <section id="inventory" class="section">
+      <div class="panel"><h3>Inventory</h3><p class="muted">Stock management tools will be connected here.</p></div>
+    </section>
+    <section id="staff" class="section">
+      <div class="panel"><h3>Staff management</h3><p class="muted">Staff accounts and permissions will be connected here.</p></div>
+    </section>
+    <section id="reports" class="section">
+      <div class="panel"><h3>Reports</h3><p class="muted">Restaurant sales and financial reports will be connected here.</p></div>
+    </section>
+  </main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="owner.js"></script>
-<script>
-document.getElementById('login-form').addEventListener('submit', function() {
-  document.getElementById('login-message').textContent =
-    'BUTTON WORKING: Login form submitted!';
-});
-
-document.getElementById('login-btn').addEventListener('click', function() {
-  document.getElementById('login-message').textContent =
-    'BUTTON CLICK DETECTED!';
-});
-</script>
+<script src="owner.js?v=10"></script>
 </body>
 </html>
