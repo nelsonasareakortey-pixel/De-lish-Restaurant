@@ -72,7 +72,9 @@
 
     loginForm.addEventListener('submit', async event => {
       event.preventDefault();
-
+      
+loginMessage.textContent = 'LOGIN CODE IS RUNNING!';
+  console.log('Login handler started');
       const button = $('login-btn');
       button.disabled = true;
       message(loginMessage, 'Signing in...');
