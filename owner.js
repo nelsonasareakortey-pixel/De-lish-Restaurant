@@ -282,9 +282,8 @@ async function toggleDish(item) {
   const action = item.active ? 'hide' : 'publish';
 
   if (!confirm(Are you sure you want to ${action} ${item.name}?)) {
-    return;
-  }
-
+  return;
+}
   const { error } = await db
     .from('delish_menu_items')
     .update({ active: !item.active })
