@@ -30,6 +30,53 @@ let selectedOptions = new Map();
 const cart = new Map();
 
 /* =========================================
+   FOOD IMAGE FALLBACKS
+========================================= */
+
+const fallbackImages = {
+  'assorted-jollof-standard':
+    'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=900&q=85',
+
+  'assorted-fried-rice-standard':
+    'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=900&q=85',
+
+  'assorted-fried-rice-jumbo':
+    'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=900&q=85',
+
+  'jollof-grilled-chicken':
+    'https://images.unsplash.com/photo-1596797038530-2c107229654b?auto=format&fit=crop&w=900&q=85',
+
+  'banku-tilapia':
+    'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=900&q=85',
+
+  'yam-chips-wings':
+    'https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=900&q=85',
+
+  'chicken-shawarma':
+    'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=900&q=85',
+
+  'mixed-shawarma':
+    'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=900&q=85',
+
+  'beef-kebab':
+    'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=85',
+
+  'pineapple-ginger-juice':
+    'https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=900&q=85'
+};
+
+const generalFoodImage =
+  'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85';
+
+function getDishImage(item) {
+  const savedImage = safeImage(item.image_url);
+
+  if (savedImage) return savedImage;
+
+  return fallbackImages[item.id] || generalFoodImage;
+}
+
+/* =========================================
    INTRO SCREEN FAILSAFE
 ========================================= */
 
@@ -88,6 +135,14 @@ function safeImage(url) {
   }
 }
 
+function showStatus(message, isError = false) {
+  const status = $('checkout-status');
+  if (!status) return;
+
+  status.textContent = message;
+  status.style.color = isError ? '#e35d5d' : '';
+}
+
 /* =========================================
    NAVIGATION
 ========================================= */
@@ -118,17 +173,62 @@ if ($('year')) {
 }
 
 /* =========================================
+   NORMALIZE SUPABASE RESPONSE
+========================================= */
+
+function normalizeMenuResponse(data) {
+  let result = data;
+
+  if (typeof result === 'string') {
+    try {
+      result = JSON.parse(result);
+    } catch {
+      throw new Error('The menu response could not be read.');
+    }
+  }
+
+  if (Array.isArray(result)) {
+    result = result[0] || {};
+  }
+
+  if (result?.data && !result.items) {
+    result = result.data;
+  }
+
+  return {
+    items: Array.isArray(result?.items)
+      ? result.items
+      : [],
+
+    categories: Array.isArray(result?.categories)
+      ? result.categories
+      : [],
+
+    tables: Array.isArray(result?.tables)
+      ? result.tables
+      : []
+  };
+}
+
+/* =========================================
    LOAD LIVE MENU
 ========================================= */
 
 async function loadMenu() {
   const grid = $('menu-grid');
 
-  if (!grid) return;
+  if (!grid) {
+    console.error('Menu container #menu-grid was not found.');
+    return;
+  }
 
   if (!db) {
-    grid.innerHTML =
-      '<p>Online ordering is not configured. Please contact the restaurant.</p>';
+    grid.innerHTML = `
+      <p class="menu-error">
+        Online ordering is not configured.
+        Please contact the restaurant.
+      </p>
+    `;
     return;
   }
 
@@ -141,9 +241,17 @@ async function loadMenu() {
 
     if (error) throw error;
 
-    categories = data?.categories || [];
-    menuItems = data?.items || [];
-    restaurantTables = data?.tables || [];
+    const result = normalizeMenuResponse(data);
+
+    categories = result.categories;
+    menuItems = result.items;
+    restaurantTables = result.tables;
+
+    console.log('De\'lish menu loaded:', {
+      items: menuItems.length,
+      categories: categories.length,
+      tables: restaurantTables.length
+    });
 
     renderCategories();
     renderTables();
@@ -153,9 +261,14 @@ async function loadMenu() {
     console.error('Menu loading error:', error);
 
     grid.innerHTML = `
-      <p>We couldn't load the menu.
-      Please refresh the page or try again shortly.</p>
+      <div class="menu-error">
+        <h3>Menu temporarily unavailable</h3>
+        <p>${escapeHtml(error.message || 'Please try again.')}</p>
+        <button type="button" id="retry-menu">TRY AGAIN</button>
+      </div>
     `;
+
+    $('retry-menu')?.addEventListener('click', loadMenu);
   }
 }
 
@@ -168,7 +281,10 @@ function renderCategories() {
   if (!holder) return;
 
   holder.innerHTML = `
-    <button class="filter active" type="button" data-filter="all">
+    <button
+      class="filter active"
+      type="button"
+      data-filter="all">
       ALL
     </button>
   `;
@@ -178,7 +294,7 @@ function renderCategories() {
 
     button.type = 'button';
     button.className = 'filter';
-    button.dataset.filter = category.id;
+    button.dataset.filter = String(category.id);
     button.textContent = category.name;
 
     holder.appendChild(button);
@@ -246,24 +362,26 @@ function renderMenu() {
     card.className = 'dish';
     card.dataset.menuId = item.id;
 
-    const image = safeImage(item.image_url);
+    const image = getDishImage(item);
 
     card.innerHTML = `
-      ${
-        image
-          ? `<img src="${escapeHtml(image)}"
-               alt="${escapeHtml(item.name)}"
-               loading="lazy">`
-          : '<div class="dish-placeholder">DE\'LISH</div>'
-      }
+      <div class="dish-image-wrap">
+        <img
+          class="dish-image"
+          src="${escapeHtml(image)}"
+          alt="${escapeHtml(item.name)}"
+          loading="lazy">
+
+        <span class="dish-image-label">DE'LISH</span>
+      </div>
 
       <div class="dish-info">
-        <div>
+        <div class="dish-description">
           <h3>${escapeHtml(item.name)}</h3>
-          <p>${escapeHtml(item.description || '')}</p>
+          <p>${escapeHtml(item.description || 'Freshly prepared with care.')}</p>
         </div>
 
-        <b>${money(item.price)}</b>
+        <b class="dish-price">${money(item.price)}</b>
 
         <button class="add-to-cart" type="button">
           ${
@@ -274,6 +392,17 @@ function renderMenu() {
         </button>
       </div>
     `;
+
+    const img = card.querySelector('.dish-image');
+
+    img.addEventListener('error', () => {
+      if (img.dataset.fallbackUsed !== 'yes') {
+        img.dataset.fallbackUsed = 'yes';
+        img.src = generalFoodImage;
+      } else {
+        img.style.display = 'none';
+      }
+    });
 
     card.querySelector('.add-to-cart').addEventListener(
       'click',
@@ -315,14 +444,24 @@ function openCustomization(item) {
   selectedDish = item;
   selectedOptions = new Map();
 
-  $('custom-dish-name').textContent = item.name;
-  $('custom-dish-description').textContent =
-    item.description || '';
+  if ($('custom-dish-name')) {
+    $('custom-dish-name').textContent = item.name;
+  }
 
-  $('customization-message').textContent = '';
+  if ($('custom-dish-description')) {
+    $('custom-dish-description').textContent =
+      item.description || '';
+  }
+
+  if ($('customization-message')) {
+    $('customization-message').textContent = '';
+  }
 
   const holder = $('customization-groups');
-  if (!holder) return;
+  if (!holder) {
+    addToCart(item, []);
+    return;
+  }
 
   holder.innerHTML = '';
 
@@ -385,7 +524,7 @@ function openCustomization(item) {
         <input
           type="number"
           class="custom-option-quantity"
-          min="${Number(option.minimum_quantity || 0)}"
+          min="${Math.max(1, Number(option.minimum_quantity || 0))}"
           max="${Number(option.maximum_quantity || 20)}"
           value="1"
           aria-label="Quantity of ${escapeHtml(option.name)}"
@@ -450,7 +589,11 @@ function openCustomization(item) {
 
   updateCustomizationTotal();
 
-  $('customization-dialog').showModal();
+  const dialog = $('customization-dialog');
+
+  if (dialog && typeof dialog.showModal === 'function') {
+    dialog.showModal();
+  }
 }
 
 function enforceSingleSelection(group, currentOption, checkbox) {
@@ -463,22 +606,26 @@ function enforceSingleSelection(group, currentOption, checkbox) {
 
   if (!checkbox.checked) return;
 
-  (group.options || []).forEach(option => {
-    if (option.id === currentOption.id) return;
+  const holder = $('customization-groups');
+  if (!holder) return;
 
-    const input = document.querySelector(
-      `.custom-option[data-option-id="${CSS.escape(option.id)}"]`
+  holder.querySelectorAll('.customization-option').forEach(row => {
+    const input = row.querySelector('.custom-option');
+    if (!input) return;
+
+    if (input.dataset.optionId === String(currentOption.id)) return;
+
+    const option = (group.options || []).find(
+      item => String(item.id) === input.dataset.optionId
     );
 
-    if (input) {
-      input.checked = false;
-      selectedOptions.delete(option.id);
+    if (!option) return;
 
-      const row = input.closest('.customization-option');
-      const quantity = row?.querySelector('.custom-option-quantity');
+    input.checked = false;
+    selectedOptions.delete(option.id);
 
-      if (quantity) quantity.disabled = true;
-    }
+    const quantity = row.querySelector('.custom-option-quantity');
+    if (quantity) quantity.disabled = true;
   });
 }
 
@@ -493,7 +640,9 @@ function updateCustomizationTotal() {
       Number(selection.quantity || 1);
   });
 
-  $('custom-dish-total').textContent = money(total);
+  if ($('custom-dish-total')) {
+    $('custom-dish-total').textContent = money(total);
+  }
 }
 
 /* =========================================
@@ -545,7 +694,9 @@ $('confirm-customization')?.addEventListener('click', () => {
   const error = validateCustomizations();
 
   if (error) {
-    $('customization-message').textContent = error;
+    if ($('customization-message')) {
+      $('customization-message').textContent = error;
+    }
     return;
   }
 
@@ -556,7 +707,7 @@ $('confirm-customization')?.addEventListener('click', () => {
 
   addToCart(selectedDish, options);
 
-  $('customization-dialog').close();
+  $('customization-dialog')?.close();
 });
 
 $('close-customization')?.addEventListener('click', () => {
@@ -615,7 +766,7 @@ function findOption(itemId, optionId) {
 
   for (const group of item?.option_groups || []) {
     const option = (group.options || []).find(
-      option => option.id === optionId
+      option => String(option.id) === String(optionId)
     );
 
     if (option) return option;
@@ -856,12 +1007,16 @@ $('checkout-form')?.addEventListener('submit', async event => {
     customer_name: String(data.get('customerName') || '').trim(),
     customer_phone: String(data.get('customerPhone') || '').trim(),
     fulfilment,
+
     table_id: fulfilment === 'Dine-in'
       ? $('table-select').value
       : null,
+
     delivery_address: String(data.get('deliveryAddress') || '').trim(),
+
     latitude: liveLocation?.lat ?? null,
     longitude: liveLocation?.lng ?? null,
+
     notes: String(data.get('notes') || '').trim(),
     items
   };
@@ -913,7 +1068,10 @@ $('checkout-form')?.addEventListener('submit', async event => {
   }
 });
 
-/* INITIALISE WEBSITE */
+/* =========================================
+   INITIALISE WEBSITE
+========================================= */
+
 renderCart();
 loadMenu();
 
