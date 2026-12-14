@@ -21,15 +21,38 @@ const $ = id => document.getElementById(id);
 let menuItems = [];
 let categories = [];
 let restaurantTables = [];
-
 let activeCategory = 'all';
 let searchTerm = '';
 let liveLocation = null;
+let selectedDish = null;
+let selectedOptions = new Map();
 
 const cart = new Map();
 
-let selectedDish = null;
-let selectedOptions = new Map();
+/* =========================================
+   INTRO SCREEN FAILSAFE
+========================================= */
+
+function hideIntro() {
+  const intro = $('intro-screen');
+  if (!intro) return;
+
+  intro.classList.add('intro-hidden');
+  intro.style.opacity = '0';
+  intro.style.visibility = 'hidden';
+  intro.style.pointerEvents = 'none';
+
+  setTimeout(() => {
+    intro.style.display = 'none';
+  }, 700);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(hideIntro, 900);
+});
+
+window.addEventListener('load', hideIntro);
+setTimeout(hideIntro, 5000);
 
 /* =========================================
    GENERAL HELPERS
@@ -73,6 +96,8 @@ const toggle = document.querySelector('.nav-toggle');
 const nav = document.querySelector('.nav');
 
 toggle?.addEventListener('click', () => {
+  if (!nav) return;
+
   const open = nav.classList.toggle('open');
 
   toggle.setAttribute('aria-expanded', String(open));
@@ -99,8 +124,11 @@ if ($('year')) {
 async function loadMenu() {
   const grid = $('menu-grid');
 
+  if (!grid) return;
+
   if (!db) {
-    grid.innerHTML = '<p>Online ordering is not configured. Please contact the restaurant.</p>';
+    grid.innerHTML =
+      '<p>Online ordering is not configured. Please contact the restaurant.</p>';
     return;
   }
 
@@ -137,12 +165,10 @@ async function loadMenu() {
 
 function renderCategories() {
   const holder = $('menu-filters');
+  if (!holder) return;
 
   holder.innerHTML = `
-    <button
-      class="filter active"
-      type="button"
-      data-filter="all">
+    <button class="filter active" type="button" data-filter="all">
       ALL
     </button>
   `;
@@ -189,11 +215,12 @@ $('menu-search')?.addEventListener('input', event => {
 
 function renderMenu() {
   const grid = $('menu-grid');
+  if (!grid) return;
 
   const filtered = menuItems.filter(item => {
     const categoryMatches =
       activeCategory === 'all' ||
-      item.category_id === activeCategory;
+      String(item.category_id) === String(activeCategory);
 
     const searchMatches = [
       item.name,
@@ -222,26 +249,28 @@ function renderMenu() {
     const image = safeImage(item.image_url);
 
     card.innerHTML = `
-      ${image
-        ? `<img src="${escapeHtml(image)}"
-             alt="${escapeHtml(item.name)}"
-             loading="lazy">`
-        : <div class="dish-placeholder">DE'LISH</div>
+      ${
+        image
+          ? `<img src="${escapeHtml(image)}"
+               alt="${escapeHtml(item.name)}"
+               loading="lazy">`
+          : '<div class="dish-placeholder">DE\'LISH</div>'
       }
 
       <div class="dish-info">
         <div>
           <h3>${escapeHtml(item.name)}</h3>
-
           <p>${escapeHtml(item.description || '')}</p>
         </div>
 
         <b>${money(item.price)}</b>
 
         <button class="add-to-cart" type="button">
-          ${item.option_groups?.length
-            ? 'CUSTOMIZE & ADD +'
-            : 'ADD TO ORDER +'}
+          ${
+            item.option_groups?.length
+              ? 'CUSTOMIZE & ADD +'
+              : 'ADD TO ORDER +'
+          }
         </button>
       </div>
     `;
@@ -261,7 +290,6 @@ function renderMenu() {
 
 function renderTables() {
   const select = $('table-select');
-
   if (!select) return;
 
   select.innerHTML = `
@@ -273,7 +301,7 @@ function renderTables() {
 
     option.value = table.id;
     option.textContent =
-      Table ${table.table_number} · ${table.capacity} seats;
+      `Table ${table.table_number} · ${table.capacity} seats`;
 
     select.appendChild(option);
   });
@@ -288,13 +316,13 @@ function openCustomization(item) {
   selectedOptions = new Map();
 
   $('custom-dish-name').textContent = item.name;
-
   $('custom-dish-description').textContent =
     item.description || '';
 
   $('customization-message').textContent = '';
 
   const holder = $('customization-groups');
+  if (!holder) return;
 
   holder.innerHTML = '';
 
@@ -307,20 +335,23 @@ function openCustomization(item) {
 
   groups.forEach(group => {
     const section = document.createElement('section');
-
     section.className = 'customization-group';
 
     section.innerHTML = `
       <h3>${escapeHtml(group.name)}</h3>
 
-      ${group.description
-        ? <p>${escapeHtml(group.description)}</p>
-        : ''}
+      ${
+        group.description
+          ? `<p>${escapeHtml(group.description)}</p>`
+          : ''
+      }
 
       <small>
-        ${group.required
-          ? 'Required selection'
-          : 'Optional — your dish price stays unchanged unless you add extras'}
+        ${
+          group.required
+            ? 'Required selection'
+            : 'Optional — your dish price stays unchanged unless you add extras'
+        }
       </small>
 
       <div class="customization-options"></div>
@@ -331,7 +362,6 @@ function openCustomization(item) {
 
     (group.options || []).forEach(option => {
       const row = document.createElement('div');
-
       row.className = 'customization-option';
 
       row.innerHTML = `
@@ -344,9 +374,11 @@ function openCustomization(item) {
           <span>${escapeHtml(option.name)}</span>
 
           <b>
-            ${Number(option.price_adjustment) > 0
-              ? '+' + money(option.price_adjustment)
-              : money(option.price_adjustment)}
+            ${
+              Number(option.price_adjustment) > 0
+                ? '+' + money(option.price_adjustment)
+                : money(option.price_adjustment)
+            }
           </b>
         </label>
 
@@ -357,7 +389,7 @@ function openCustomization(item) {
           max="${Number(option.maximum_quantity || 20)}"
           value="1"
           aria-label="Quantity of ${escapeHtml(option.name)}"
-          ${option.allows_quantity === false ? 'disabled' : 'disabled'}>
+          disabled>
       `;
 
       const checkbox = row.querySelector('.custom-option');
@@ -379,22 +411,18 @@ function openCustomization(item) {
             group
           });
 
+          enforceSingleSelection(group, option, checkbox);
+
         } else {
           quantity.disabled = true;
           selectedOptions.delete(option.id);
         }
 
-        if (option.allows_quantity !== false && checkbox.checked) {
-          quantity.disabled = false;
-        }
-
-        enforceSingleSelection(group, option, checkbox);
         updateCustomizationTotal();
       });
 
       quantity.addEventListener('input', () => {
         const selected = selectedOptions.get(option.id);
-
         if (!selected) return;
 
         const min = Number(option.minimum_quantity || 0);
@@ -439,7 +467,7 @@ function enforceSingleSelection(group, currentOption, checkbox) {
     if (option.id === currentOption.id) return;
 
     const input = document.querySelector(
-      .custom-option[data-option-id="${CSS.escape(option.id)}"]
+      `.custom-option[data-option-id="${CSS.escape(option.id)}"]`
     );
 
     if (input) {
@@ -485,22 +513,22 @@ function validateCustomizations() {
     );
 
     if (group.required && count < Number(group.min_select || 1)) {
-      return Please choose an option from ${group.name}.;
+      return `Please choose an option from ${group.name}.`;
     }
 
     if (count < Number(group.min_select || 0)) {
-      return Please select at least ${group.min_select} option(s) for ${group.name}.;
+      return `Please select at least ${group.min_select} option(s) for ${group.name}.`;
     }
 
     if (count > Number(group.max_select ?? 999)) {
-      return You selected too many options for ${group.name}.;
+      return `You selected too many options for ${group.name}.`;
     }
 
     if (
       totalQuantity >
       Number(group.max_total_quantity || 50)
     ) {
-      return The maximum quantity for ${group.name} is ${group.max_total_quantity}.;
+      return `The maximum quantity for ${group.name} is ${group.max_total_quantity}.`;
     }
   }
 
@@ -532,7 +560,7 @@ $('confirm-customization')?.addEventListener('click', () => {
 });
 
 $('close-customization')?.addEventListener('click', () => {
-  $('customization-dialog').close();
+  $('customization-dialog')?.close();
 });
 
 /* =========================================
@@ -547,7 +575,6 @@ function addToCart(item, options) {
   );
 
   const key = item.id + '|' + signature;
-
   const existing = cart.get(key);
 
   if (existing) {
@@ -565,7 +592,7 @@ function addToCart(item, options) {
 
   renderCart();
 
-  $('order-panel').scrollIntoView({
+  $('order-panel')?.scrollIntoView({
     behavior: 'smooth',
     block: 'nearest'
   });
@@ -599,6 +626,7 @@ function findOption(itemId, optionId) {
 
 function renderCart() {
   const holder = $('cart-items');
+  if (!holder) return;
 
   let count = 0;
   let total = 0;
@@ -619,14 +647,13 @@ function renderCart() {
       total += lineTotal;
 
       const row = document.createElement('div');
-
       row.className = 'cart-row';
 
       const extras = item.options.map(selection => {
         const option = findOption(item.id, selection.option_id);
 
         return option
-          ? <small>${escapeHtml(option.name)} × ${selection.quantity}</small>
+          ? `<small>${escapeHtml(option.name)} × ${selection.quantity}</small>`
           : '';
       }).join('<br>');
 
@@ -670,15 +697,18 @@ function renderCart() {
     });
   }
 
-  $('cart-count').textContent =
-    ${count} ITEM${count === 1 ? '' : 'S'};
+  if ($('cart-count')) {
+    $('cart-count').textContent =
+      `${count} ITEM${count === 1 ? '' : 'S'}`;
+  }
 
-  $('cart-total').textContent = money(total);
+  if ($('cart-total')) {
+    $('cart-total').textContent = money(total);
+  }
 }
 
 function changeQty(key, change) {
   const item = cart.get(key);
-
   if (!item) return;
 
   item.qty += change;
@@ -701,14 +731,21 @@ document.querySelectorAll(
     const delivery = input.value === 'Delivery' && input.checked;
     const dineIn = input.value === 'Dine-in' && input.checked;
 
-    $('delivery-fields').hidden = !delivery;
-    $('table-fields').hidden = !dineIn;
+    if ($('delivery-fields')) {
+      $('delivery-fields').hidden = !delivery;
+    }
+
+    if ($('table-fields')) {
+      $('table-fields').hidden = !dineIn;
+    }
 
     if (!delivery) {
       liveLocation = null;
 
-      $('location-status').textContent =
-        'Your location has not been shared yet.';
+      if ($('location-status')) {
+        $('location-status').textContent =
+          'Your location has not been shared yet.';
+      }
     }
 
     if (!dineIn && $('table-select')) {
@@ -723,6 +760,7 @@ document.querySelectorAll(
 
 $('share-location')?.addEventListener('click', () => {
   const status = $('location-status');
+  if (!status) return;
 
   if (!navigator.geolocation) {
     status.textContent =
@@ -747,7 +785,7 @@ $('share-location')?.addEventListener('click', () => {
           target="_blank"
           rel="noopener"
           href="https://www.google.com/maps?q=${liveLocation.lat},${liveLocation.lng}">
-          Preview map ↗️
+          Preview map ↗
         </a>
       `;
     },
@@ -778,18 +816,24 @@ $('checkout-form')?.addEventListener('submit', async event => {
   const submit = form.querySelector('[type="submit"]');
 
   if (!cart.size) {
-    status.textContent = 'Please add at least one dish to your basket.';
+    status.textContent =
+      'Please add at least one dish to your basket.';
     return;
   }
 
   if (!db) {
-    status.textContent = 'Online ordering is not configured.';
+    status.textContent =
+      'Online ordering is not configured.';
     return;
   }
 
   const data = new FormData(form);
-
   const fulfilment = data.get('fulfilment');
+
+  if (!fulfilment) {
+    status.textContent = 'Please choose your order type.';
+    return;
+  }
 
   if (fulfilment === 'Delivery' && !liveLocation) {
     status.textContent =
@@ -804,40 +848,4 @@ $('checkout-form')?.addEventListener('submit', async event => {
 
   const items = [...cart.values()].map(item => ({
     id: item.id,
-    qty: item.qty,
-    options: item.options
-  }));
-
-  const payload = {
-    customer_name: String(data.get('customerName') || '').trim(),
-    customer_phone: String(data.get('customerPhone') || '').trim(),
-    fulfilment,
-    table_id: fulfilment === 'Dine-in'
-      ? $('table-select').value
-      : null,
-    delivery_address: String(
-      data.get('deliveryAddress') || ''
-    ).trim(),
-    latitude: liveLocation?.lat ?? null,
-    longitude: liveLocation?.lng ?? null,
-    notes: String(data.get('notes') || '').trim(),
-    items
-  };
-
-  submit.disabled = true;
-  submit.textContent = 'SUBMITTING...';
-  status.textContent = 'Sending your order securely...';
-
-  try {
-    const { data: result, error } = await db.rpc(
-      'create_delish_order',
-      { p_order: payload }
-    );
-
-    if (error) throw error;
-
-    const order = result?.[0] || result;
-
-    if (!order?.order_id || !order?.tracking_token) {
-      throw new Error(
-        'The ordering service did not return your track
+    qty: item.qt
