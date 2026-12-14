@@ -164,12 +164,17 @@ th{color:#e8bd65}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="owner.js?v=2"></script>
+<script src="owner.js"></script>
 <script>
-document.getElementById('login-message').textContent =
-  window.supabase && window.DELISH_CONFIG
-    ? 'System loaded. Ready to sign in.'
-    : 'System error: Supabase or configuration failed to load.';
+document.getElementById('login-form').addEventListener('submit', function() {
+  document.getElementById('login-message').textContent =
+    'BUTTON WORKING: Login form submitted!';
+});
+
+document.getElementById('login-btn').addEventListener('click', function() {
+  document.getElementById('login-message').textContent =
+    'BUTTON CLICK DETECTED!';
+});
 </script>
 </body>
 </html>
