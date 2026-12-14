@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07130d">
+<title>De'lish | Owner Dashboard</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#07130d;
+  color:#fff;
+}
+header{
+  padding:20px;
+  background:#102319;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #294532;
+}
+.logo{color:#e8bd65;font-size:23px;font-weight:bold}
+.container{max-width:1100px;margin:30px auto;padding:15px}
+.card{
+  background:#102319;
+  border:1px solid #294532;
+  border-radius:14px;
+  padding:22px;
+  margin-bottom:20px;
+}
+h2{color:#e8bd65}
+input,select,textarea{
+  width:100%;
+  padding:13px;
+  margin:8px 0 15px;
+  border-radius:8px;
+  border:1px solid #49614e;
+  background:#07130d;
+  color:white;
+}
+button{
+  padding:12px 18px;
+  border:0;
+  border-radius:8px;
+  background:#e8bd65;
+  color:#07130d;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled{opacity:.5}
+.secondary{background:#294532;color:white}
+.danger{background:#8e3434;color:white}
+.hidden{display:none!important}
+.message{margin:12px 0;color:#e8bd65}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{padding:13px;text-align:left;border-bottom:1px solid #294532}
+th{color:#e8bd65}
+.table-wrap{overflow-x:auto}
+.food-img{width:55px;height:55px;object-fit:cover;border-radius:8px}
+.actions{display:flex;gap:8px}
+@media(max-width:600px){
+ .container{margin:12px auto}
+ .card{padding:15px}
+ header{padding:15px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">DE'LISH OWNER</div>
+  <button id="logout-btn" class="secondary hidden">Logout</button>
+</header>
+
+<div class="container">
+
+  <section id="login-section" class="card">
+    <h2>Owner Login</h2>
+    <p>Sign in to manage your restaurant.</p>
+
+    <form id="login-form">
+      <label>Email address</label>
+      <input type="email" id="email" required>
+
+      <label>Password</label>
+      <input type="password" id="password" required>
+
+      <button type="submit" id="login-btn">Sign In</button>
+    </form>
+
+    <p id="login-message" class="message"></p>
+  </section>
+
+  <section id="dashboard" class="hidden">
+
+    <div class="card">
+      <h2>Welcome, Restaurant Owner</h2>
+      <p>Manage your De'lish restaurant menu.</p>
+    </div>
+
+    <div class="card">
+      <h2>Menu Management</h2>
+      <p>Add dishes, update prices and control menu availability.</p>
+
+      <form id="menu-form">
+        <input type="hidden" id="item-id">
+
+        <label>Dish name</label>
+        <input type="text" id="dish-name" required>
+
+        <label>Description</label>
+        <textarea id="dish-description" rows="3"></textarea>
+
+        <label>Category</label>
+        <select id="dish-category" required>
+          <option value="">Loading categories...</option>
+        </select>
+
+        <label>Price (GH₵)</label>
+        <input type="number" id="dish-price" min="0" step="0.01" required>
+
+        <label>Food image URL</label>
+        <input type="url" id="dish-image" placeholder="https://example.com/food.jpg">
+
+        <label>Display order</label>
+        <input type="number" id="dish-order" value="0">
+
+        <button type="submit" id="save-dish">Add Dish</button>
+        <button type="button" id="cancel-edit" class="secondary hidden">Cancel Edit</button>
+      </form>
+
+      <p id="menu-message" class="message"></p>
+    </div>
+
+    <div class="card">
+      <h2>Existing Dishes</h2>
+      <button id="refresh-menu" class="secondary">Refresh Menu</button>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Dish</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="menu-list">
+            <tr><td colspan="5">Loading menu...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="owner.js"></script>
+
+</body>
+</html>
