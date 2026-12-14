@@ -848,4 +848,79 @@ $('checkout-form')?.addEventListener('submit', async event => {
 
   const items = [...cart.values()].map(item => ({
     id: item.id,
-    qty: item.qt
+    qty: item.qty,
+    options: item.options
+  }));
+
+  const payload = {
+    customer_name: String(data.get('customerName') || '').trim(),
+    customer_phone: String(data.get('customerPhone') || '').trim(),
+    fulfilment,
+    table_id: fulfilment === 'Dine-in'
+      ? $('table-select').value
+      : null,
+    delivery_address: String(data.get('deliveryAddress') || '').trim(),
+    latitude: liveLocation?.lat ?? null,
+    longitude: liveLocation?.lng ?? null,
+    notes: String(data.get('notes') || '').trim(),
+    items
+  };
+
+  if (!payload.customer_name || !payload.customer_phone) {
+    status.textContent = 'Please enter your name and phone number.';
+    return;
+  }
+
+  if (fulfilment === 'Delivery' && !payload.delivery_address) {
+    status.textContent = 'Please enter your delivery address.';
+    return;
+  }
+
+  submit.disabled = true;
+  submit.textContent = 'SUBMITTING...';
+  status.textContent = 'Sending your order securely...';
+
+  try {
+    const { data: result, error } = await db.rpc(
+      'create_delish_order',
+      { p_order: payload }
+    );
+
+    if (error) throw error;
+
+    const order = Array.isArray(result) ? result[0] : result;
+
+    if (!order?.order_id || !order?.tracking_token) {
+      throw new Error('Order tracking details were not returned.');
+    }
+
+    cart.clear();
+    renderCart();
+
+    status.textContent = 'Order received! Opening tracking page...';
+
+    const trackingUrl = new URL('order.html', location.href);
+    trackingUrl.searchParams.set('id', order.order_id);
+    trackingUrl.searchParams.set('token', order.tracking_token);
+
+    window.location.href = trackingUrl.href;
+
+  } catch (error) {
+    console.error('Checkout error:', error);
+    status.textContent = error.message || 'Could not submit your order.';
+    submit.disabled = false;
+    submit.textContent = 'SUBMIT ORDER ↗️';
+  }
+});
+
+/* INITIALISE WEBSITE */
+renderCart();
+loadMenu();
+
+document.querySelectorAll('input[name="fulfilment"]').forEach(input => {
+  if (input.checked) {
+    input.dispatchEvent(new Event('change'));
+  }
+});
+
+hideIntro();
