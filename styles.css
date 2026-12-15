@@ -1531,3 +1531,182 @@ a {
     font-size: 11px;
   }
 }
+/* =========================================
+   DE'LISH 2.0 — PREMIUM BASKET & CHECKOUT
+========================================= */
+
+#order-panel,
+.order-panel {
+  background: linear-gradient(145deg, #fffdf6, #edf3e4) !important;
+  color: #183c22 !important;
+  border: 1px solid #d5e2c9 !important;
+  border-radius: 28px !important;
+  padding: 25px !important;
+  box-shadow: 0 20px 55px rgba(16,43,25,.13) !important;
+}
+
+/* Basket heading */
+#order-panel h2,
+#order-panel h3 {
+  color: #183c22 !important;
+  font-weight: 900;
+}
+
+/* Basket items area */
+#cart-items {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin: 18px 0;
+  color: #183c22 !important;
+}
+
+/* Individual basket item */
+#cart-items > * {
+  background: #ffffff !important;
+  border: 1px solid #e0e8d8 !important;
+  border-radius: 17px !important;
+  padding: 14px !important;
+  box-shadow: 0 5px 16px rgba(16,43,25,.05);
+}
+
+/* Quantity buttons */
+#cart-items button {
+  background: #e5efd9 !important;
+  color: #24552c !important;
+  border: 1px solid #ccddbd !important;
+  border-radius: 10px !important;
+  min-width: 34px;
+  min-height: 34px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+#cart-items button:hover {
+  background: #a4d936 !important;
+  transform: scale(1.08);
+}
+
+/* Basket total */
+#cart-total {
+  display: inline-block;
+  color: #24552c !important;
+  font-size: 27px !important;
+  font-weight: 900 !important;
+}
+
+#cart-count {
+  background: #f5c928 !important;
+  color: #183c22 !important;
+  font-weight: 900;
+  border-radius: 30px;
+  padding: 4px 10px;
+}
+
+/* Checkout form */
+#checkout-form {
+  display: grid;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+/* Form labels */
+#checkout-form label {
+  color: #24482b !important;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* Form fields */
+#checkout-form input,
+#checkout-form select,
+#checkout-form textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 13px 15px !important;
+  background: #ffffff !important;
+  color: #183c22 !important;
+  border: 1px solid #d0ddc4 !important;
+  border-radius: 13px !important;
+  font-size: 14px;
+  transition: .2s ease;
+}
+
+#checkout-form input:focus,
+#checkout-form select:focus,
+#checkout-form textarea:focus {
+  outline: none;
+  border-color: #78aa35 !important;
+  box-shadow: 0 0 0 3px rgba(164,217,54,.2);
+}
+
+/* Fulfilment choices */
+#checkout-form input[type="radio"] {
+  width: 18px;
+  min-height: auto;
+  accent-color: #5d9828;
+}
+
+/* Main checkout buttons */
+#checkout-form button,
+#checkout-form input[type="submit"],
+#checkout-form button[type="submit"] {
+  min-height: 54px;
+  background: linear-gradient(110deg, #a4d936, #c2e85d) !important;
+  color: #102b19 !important;
+  border: none !important;
+  border-radius: 15px !important;
+  font-size: 14px;
+  font-weight: 950;
+  letter-spacing: .5px;
+  box-shadow: 0 9px 22px rgba(105,155,40,.2);
+  cursor: pointer;
+  transition: .25s ease;
+}
+
+#checkout-form button:hover,
+#checkout-form input[type="submit"]:hover {
+  background: #f5c928 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 25px rgba(105,155,40,.25);
+}
+
+/* Order notes */
+#checkout-form textarea {
+  min-height: 95px;
+  resize: vertical;
+}
+
+/* Smooth basket appearance */
+#order-panel {
+  animation: basket-entrance .5s ease both;
+}
+
+@keyframes basket-entrance {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile checkout */
+@media(max-width:600px) {
+  #order-panel,
+  .order-panel {
+    padding: 17px !important;
+    border-radius: 21px !important;
+  }
+
+  #cart-total {
+    font-size: 23px !important;
+  }
+
+  #checkout-form {
+    gap: 12px;
+  }
+}
