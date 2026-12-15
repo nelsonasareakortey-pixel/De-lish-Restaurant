@@ -1256,3 +1256,156 @@ small,
     max-height: 300px;
   }
 }
+/* ==================================
+   DE'LISH — COLOURFUL PREMIUM THEME
+================================== */
+
+:root {
+  --green: #24552c;
+  --lime: #a4d936;
+  --deep: #102b19;
+  --cream: #f3f0df;
+  --yellow: #f5c928;
+  --muted: #64715f;
+}
+
+/* Main background */
+body {
+  background: #f3f0df !important;
+  color: #183c22 !important;
+}
+
+/* Header */
+.topbar {
+  background: #102b19 !important;
+  color: white !important;
+}
+
+.header {
+  background: #e5edda !important;
+  border-bottom: 1px solid #c8d8ba;
+}
+
+/* Homepage hero */
+.delish-home-hero {
+  background: linear-gradient(125deg,#dcebc8,#f5edcf 55%,#c6dfaa) !important;
+}
+
+/* Story section */
+.story {
+  background: #24552c !important;
+  color: white !important;
+}
+
+.story h2,
+.story p {
+  color: white !important;
+}
+
+/* Menu */
+.menu-section {
+  background: #f0ead8 !important;
+  color: #183c22 !important;
+}
+
+.menu-card,
+.menu-item,
+.food-card {
+  background: #fffdf5 !important;
+  border: 1px solid #d8dfc9 !important;
+  box-shadow: 0 12px 30px #183c2215 !important;
+  border-radius: 20px !important;
+}
+
+/* Menu headings */
+.menu-heading h2 {
+  color: #183c22 !important;
+}
+
+/* Category buttons */
+.menu-filter,
+.menu-filters button,
+.filter-btn {
+  background: #dcebc8 !important;
+  color: #24552c !important;
+  border: 1px solid #b9d49e !important;
+}
+
+.menu-filter.active,
+.menu-filters button.active,
+.filter-btn.active {
+  background: #24552c !important;
+  color: white !important;
+}
+
+/* Food buttons */
+.menu-card button,
+.menu-item button,
+.food-card button,
+.green-button {
+  background: #a4d936 !important;
+  color: #102b19 !important;
+  border-radius: 30px !important;
+  font-weight: 900 !important;
+}
+
+/* Gallery */
+.gallery {
+  background: #e2edda !important;
+}
+
+/* Feature section */
+.feature {
+  background: #183c22 !important;
+  color: white !important;
+}
+
+/* Visit section */
+.visit {
+  background: #f5c928 !important;
+  color: #183c22 !important;
+}
+
+/* Order section */
+.order-panel {
+  background: #fffdf5 !important;
+  color: #183c22 !important;
+  border: 1px solid #d5dfc9 !important;
+  box-shadow: 0 15px 40px #183c2218 !important;
+}
+
+/* Checkout inputs */
+#checkout-form input,
+#checkout-form select,
+#checkout-form textarea {
+  background: #f0f3e8 !important;
+  color: #183c22 !important;
+  border: 1px solid #c9d8bd !important;
+}
+
+/* Closing banner */
+.closing {
+  background: linear-gradient(120deg,#d4e8bd,#f5edcf) !important;
+  color: #183c22 !important;
+}
+
+/* Footer */
+.footer {
+  background: #102b19 !important;
+  color: white !important;
+}
+
+/* Improve readability */
+p {
+  line-height: 1.7;
+}
+
+button,
+a {
+  transition: all .25s ease;
+}
+
+.green-button:hover {
+  background: #f5c928 !important;
+  transform: translateY(-3px);
+}
