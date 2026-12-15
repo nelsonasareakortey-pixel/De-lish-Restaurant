@@ -77,30 +77,34 @@ function getDishImage(item) {
 }
 
 /* =========================================
-   INTRO SCREEN FAILSAFE
+   DE'LISH 2.0 — INTRO ANIMATION CONTROLLER
 ========================================= */
 
 function hideIntro() {
   const intro = $('intro-screen');
   if (!intro) return;
 
-  intro.classList.add('intro-hidden');
   intro.style.opacity = '0';
   intro.style.visibility = 'hidden';
   intro.style.pointerEvents = 'none';
 
   setTimeout(() => {
     intro.style.display = 'none';
-  }, 700);
+  }, 900);
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  setTimeout(hideIntro, 900);
-});
+function startDelishIntro() {
+  const intro = $('intro-screen');
+  if (!intro) return;
 
-window.addEventListener('load', hideIntro);
-setTimeout(hideIntro, 5000);
+  intro.style.display = 'flex';
+  intro.style.opacity = '1';
+  intro.style.visibility = 'visible';
+  intro.style.pointerEvents = 'auto';
 
+  // Allow the scooter and branding animation to finish.
+  setTimeout(hideIntro, 6100);
+}
 /* =========================================
    GENERAL HELPERS
 ========================================= */
@@ -1296,4 +1300,4 @@ document.querySelectorAll('input[name="fulfilment"]').forEach(input => {
   }
 });
 
-hideIntro();
+startDelishIntro();
