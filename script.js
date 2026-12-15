@@ -715,13 +715,13 @@ $('close-customization')?.addEventListener('click', () => {
 });
 
 /* =========================================
-   BASKET
+   BASKET — DE'LISH 2.0
 ========================================= */
 
-function addToCart(item, options) {
+function addToCart(item, options = []) {
   const signature = JSON.stringify(
     [...options].sort((a, b) =>
-      a.option_id.localeCompare(b.option_id)
+      String(a.option_id).localeCompare(String(b.option_id))
     )
   );
 
@@ -729,7 +729,7 @@ function addToCart(item, options) {
   const existing = cart.get(key);
 
   if (existing) {
-    existing.qty++;
+    existing.qty += 1;
   } else {
     cart.set(key, {
       id: item.id,
@@ -749,18 +749,6 @@ function addToCart(item, options) {
   });
 }
 
-function cartLineTotal(item) {
-  const extras = item.options.reduce((sum, selection) => {
-    const option = findOption(item.id, selection.option_id);
-
-    return sum +
-      Number(option?.price_adjustment || 0) *
-      Number(selection.quantity || 1);
-  }, 0);
-
-  return (item.price + extras) * item.qty;
-}
-
 function findOption(itemId, optionId) {
   const item = menuItems.find(menu => menu.id === itemId);
 
@@ -775,24 +763,244 @@ function findOption(itemId, optionId) {
   return null;
 }
 
+function cartLineTotal(item) {
+  const extras = (item.options || []).reduce((sum, selection) => {
+    const option = findOption(item.id, selection.option_id);
+
+    return sum +
+      Number(option?.price_adjustment || 0) *
+      Number(selection.quantity || 1);
+  }, 0);
+
+  return (Number(item.price) + extras) * Number(item.qty);
+}
+
+/* BASKET DESIGN */
+
+(function addBasketStyles() {
+  if (document.getElementById('delish-basket-styles')) return;
+
+  const style = document.createElement('style');
+  style.id = 'delish-basket-styles';
+
+  style.textContent = `
+    #cart-items {
+      display: grid;
+      gap: 14px;
+    }
+
+    #cart-items .cart-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 17px;
+      background: linear-gradient(135deg, #10251a, #09150e);
+      border: 1px solid rgba(53,220,136,.2);
+      border-radius: 17px;
+      animation: delishCartIn .35s ease both;
+      transition: border-color .25s, transform .25s;
+    }
+
+    #cart-items .cart-row:hover {
+      border-color: #35dc88;
+      transform: translateY(-2px);
+    }
+
+    #cart-items .cart-item-details {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    #cart-items .cart-item-details strong {
+      color: #fff;
+      font-size: 15px;
+    }
+
+    #cart-items .cart-item-details small {
+      color: #b6c9bb;
+      font-size: 12px;
+    }
+
+    #cart-items .cart-item-details span {
+      color: #9baa9f;
+      font-size: 12px;
+    }
+
+    #cart-items .cart-line-price {
+      grid-column: 1;
+      color: #35dc88;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    #cart-items .qty-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 6px;
+      border: 1px solid rgba(53,220,136,.25);
+      border-radius: 30px;
+      background: #07130d;
+      position: relative;
+      z-index: 2;
+    }
+
+    #cart-items .qty-controls button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #16a765;
+      color: white;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      pointer-events: auto;
+      transition: transform .2s, background .2s;
+    }
+
+    #cart-items .qty-controls button:hover {
+      background: #35dc88;
+      color: #07130d;
+      transform: scale(1.1);
+    }
+
+    #cart-items .qty-controls button:active {
+      transform: scale(.9);
+    }
+
+    #cart-items .qty-controls b {
+      min-width: 18px;
+      text-align: center;
+      color: #fff;
+      font-size: 15px;
+    }
+
+    #cart-items .remove-item {
+      grid-column: 2;
+      justify-self: end;
+      border: 0;
+      background: transparent;
+      color: #e6a17d;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    #cart-items .remove-item:hover {
+      color: #ff6b6b;
+    }
+
+    #cart-items .empty-cart {
+      padding: 28px 18px;
+      text-align: center;
+      border: 1px dashed rgba(53,220,136,.35);
+      border-radius: 16px;
+      color: #a9b8ad;
+      background: rgba(22,167,101,.05);
+    }
+
+    #cart-total {
+      color: #35dc88;
+      font-weight: 900;
+      transition: transform .2s;
+    }
+
+    @keyframes delishCartIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media(max-width:480px) {
+      #cart-items .cart-row {
+        padding: 13px;
+        gap: 9px;
+      }
+
+      #cart-items .qty-controls {
+        gap: 7px;
+      }
+
+      #cart-items .qty-controls button {
+        width: 32px;
+        height: 32px;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+})();
+
+/* RENDER BASKET */
+
 function renderCart() {
   const holder = $('cart-items');
   if (!holder) return;
+
+  // Attach ONE reliable click handler to the basket container.
+  if (!holder.dataset.eventsBound) {
+    holder.dataset.eventsBound = 'true';
+
+    holder.addEventListener('click', event => {
+      const button = event.target.closest('[data-cart-action]');
+      if (!button || !holder.contains(button)) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      const action = button.dataset.cartAction;
+      const key = decodeURIComponent(button.dataset.cartKey || '');
+
+      if (!cart.has(key)) return;
+
+      if (action === 'increase') {
+        changeQty(key, 1);
+      }
+
+      if (action === 'decrease') {
+        changeQty(key, -1);
+      }
+
+      if (action === 'remove') {
+        cart.delete(key);
+        renderCart();
+      }
+    });
+  }
 
   let count = 0;
   let total = 0;
 
   if (!cart.size) {
     holder.innerHTML = `
-      <p class="empty-cart">
-        Your basket is empty. Add something delicious from the menu.
-      </p>
+      <div class="empty-cart">
+        <div style="font-size:35px;margin-bottom:10px">🛍️</div>
+        <strong>Your basket is empty</strong>
+        <p>Explore our menu and add something delicious.</p>
+      </div>
     `;
   } else {
     holder.innerHTML = '';
 
     cart.forEach((item, key) => {
-      count += item.qty;
+      count += Number(item.qty);
 
       const lineTotal = cartLineTotal(item);
       total += lineTotal;
@@ -800,13 +1008,15 @@ function renderCart() {
       const row = document.createElement('div');
       row.className = 'cart-row';
 
-      const extras = item.options.map(selection => {
+      const extras = (item.options || []).map(selection => {
         const option = findOption(item.id, selection.option_id);
 
         return option
-          ? `<small>${escapeHtml(option.name)} × ${selection.quantity}</small>`
+          ? `<small>${escapeHtml(option.name)} × ${Number(selection.quantity || 1)}</small>`
           : '';
-      }).join('<br>');
+      }).join('');
+
+      const safeKey = encodeURIComponent(key);
 
       row.innerHTML = `
         <div class="cart-item-details">
@@ -816,33 +1026,32 @@ function renderCart() {
         </div>
 
         <div class="qty-controls">
-          <button type="button" class="decrease">−</button>
+          <button
+            type="button"
+            data-cart-action="decrease"
+            data-cart-key="${safeKey}"
+            aria-label="Decrease quantity"
+          >−</button>
+
           <b>${item.qty}</b>
-          <button type="button" class="increase">+</button>
+
+          <button
+            type="button"
+            data-cart-action="increase"
+            data-cart-key="${safeKey}"
+            aria-label="Increase quantity"
+          >+</button>
         </div>
 
-        <strong>${money(lineTotal)}</strong>
+        <strong class="cart-line-price">${money(lineTotal)}</strong>
 
-        <button type="button" class="remove-item">REMOVE</button>
+        <button
+          type="button"
+          class="remove-item"
+          data-cart-action="remove"
+          data-cart-key="${safeKey}"
+        >REMOVE ×</button>
       `;
-
-      row.querySelector('.decrease').addEventListener(
-        'click',
-        () => changeQty(key, -1)
-      );
-
-      row.querySelector('.increase').addEventListener(
-        'click',
-        () => changeQty(key, 1)
-      );
-
-      row.querySelector('.remove-item').addEventListener(
-        'click',
-        () => {
-          cart.delete(key);
-          renderCart();
-        }
-      );
 
       holder.appendChild(row);
     });
@@ -858,11 +1067,13 @@ function renderCart() {
   }
 }
 
+/* CHANGE QUANTITY */
+
 function changeQty(key, change) {
   const item = cart.get(key);
   if (!item) return;
 
-  item.qty += change;
+  item.qty = Number(item.qty) + Number(change);
 
   if (item.qty <= 0) {
     cart.delete(key);
@@ -967,14 +1178,18 @@ $('checkout-form')?.addEventListener('submit', async event => {
   const submit = form.querySelector('[type="submit"]');
 
   if (!cart.size) {
-    status.textContent =
-      'Please add at least one dish to your basket.';
+    if (status) {
+      status.textContent =
+        'Please add at least one dish to your basket.';
+    }
     return;
   }
 
   if (!db) {
-    status.textContent =
-      'Online ordering is not configured.';
+    if (status) {
+      status.textContent =
+        'Online ordering is not configured.';
+    }
     return;
   }
 
