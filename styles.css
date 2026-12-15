@@ -1161,3 +1161,98 @@ small,
     animation: none;
   }
 }
+/* DE'LISH HOMEPAGE HERO IMAGE */
+.delish-home-hero {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  align-items: center;
+  gap: 30px;
+  padding: 65px 5%;
+  min-height: 570px;
+  background: linear-gradient(135deg,#e7efd9,#f7f8ef 65%,#dcebc8) !important;
+  overflow: hidden;
+}
+
+.delish-home-hero .hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-tag {
+  display: inline-block;
+  padding: 9px 15px;
+  border-radius: 30px;
+  background: #dcebc8;
+  color: #24552c;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.delish-home-hero h1 {
+  font-size: clamp(38px,5vw,68px);
+  line-height: 1.05;
+  margin: 22px 0;
+  color: #183c22 !important;
+}
+
+.delish-home-hero h1 em {
+  color: #70a92b !important;
+  font-style: normal;
+}
+
+.delish-home-hero .hero-content p {
+  max-width: 430px;
+  line-height: 1.8;
+  color: #52634e;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.hero-secondary {
+  color: #24552c;
+  font-weight: 800;
+}
+
+.hero-image-wrap {
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 25px 60px rgba(24,60,34,.18);
+}
+
+.hero-main-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 330px;
+  max-height: 470px;
+  object-fit: cover;
+  transition: transform .7s ease;
+}
+
+.hero-image-wrap:hover .hero-main-image {
+  transform: scale(1.035);
+}
+
+@media(max-width:750px) {
+  .delish-home-hero {
+    grid-template-columns: 1fr;
+    padding: 45px 6%;
+    gap: 30px;
+  }
+
+  .delish-home-hero h1 {
+    font-size: 43px;
+  }
+
+  .hero-main-image {
+    min-height: 220px;
+    max-height: 300px;
+  }
+}
