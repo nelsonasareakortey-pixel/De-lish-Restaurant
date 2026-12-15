@@ -822,3 +822,342 @@ body {
     animation: none;
   }
 }
+/* =========================================
+   DE'LISH 2.0 — PREMIUM COLOUR & CONTRAST
+========================================= */
+
+:root {
+  --green: #24552c;
+  --lime: #a4d936;
+  --deep: #102b19;
+  --cream: #f3f5e9;
+  --muted: #64715f;
+  --yellow: #f5c928;
+  --white: #ffffff;
+}
+
+/* MAIN BACKGROUND */
+body {
+  background: #f3f5e9 !important;
+  color: #183c22 !important;
+}
+
+/* INTRO IMAGE */
+.delish-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  background: #102b19;
+  animation: intro-screen-exit .8s ease forwards;
+  animation-delay: 5.2s;
+}
+
+.intro-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  animation: intro-image-motion 6s ease-in-out forwards;
+}
+
+.intro-image-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    rgba(8, 35, 16, .85),
+    transparent 38%,
+    rgba(8, 35, 16, .05)
+  );
+}
+
+@keyframes intro-image-motion {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.09); }
+}
+
+.intro-loading {
+  position: absolute;
+  z-index: 3;
+  bottom: 9%;
+  width: min(440px, 82%);
+  text-align: center;
+}
+
+.intro-loading p {
+  color: white !important;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.intro-loader {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: rgba(255,255,255,.35);
+}
+
+.intro-loader span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #a4d936, #f5c928);
+  animation: loader-fill 4.7s ease forwards;
+}
+
+/* HEADER */
+.topbar {
+  background: #102b19 !important;
+  color: #fff !important;
+}
+
+.header {
+  background: #fff !important;
+  color: #183c22 !important;
+  border-bottom: 1px solid #dce7d2;
+}
+
+.brand-icon {
+  background: #a4d936 !important;
+  color: #102b19 !important;
+}
+
+.nav a {
+  color: #24482b !important;
+  font-weight: 700;
+}
+
+.nav .nav-order,
+.green-button {
+  background: #a4d936 !important;
+  color: #102b19 !important;
+  font-weight: 800;
+  border: none !important;
+  box-shadow: 0 7px 18px rgba(80,130,25,.15);
+}
+
+.green-button:hover,
+.nav .nav-order:hover {
+  background: #f5c928 !important;
+  transform: translateY(-3px);
+}
+
+/* HERO */
+.hero {
+  background: linear-gradient(135deg, #e6efd9, #f8f8ed 60%, #dcebc8) !important;
+  color: #183c22 !important;
+}
+
+.hero h1,
+.story h2,
+.menu-heading h2,
+.gallery-heading h2,
+.visit h2,
+.closing h2 {
+  color: #183c22 !important;
+}
+
+.hero h1 em,
+.story h2 em,
+.menu-heading h2 em,
+.gallery-heading h2 em,
+.visit h2 em,
+.closing h2 em {
+  color: #639b24 !important;
+}
+
+/* SECTIONS */
+.section.light,
+.gallery {
+  background: #fff !important;
+  color: #183c22 !important;
+}
+
+.story,
+.visit {
+  background: #e8efdd !important;
+  color: #183c22 !important;
+}
+
+.menu-section {
+  background: #f0f3e7 !important;
+  color: #183c22 !important;
+}
+
+.feature {
+  background: #183c22 !important;
+  color: #fff !important;
+}
+
+.ticker {
+  background: #24552c !important;
+  color: #fff !important;
+}
+
+.closing {
+  background: #dcebc9 !important;
+  color: #183c22 !important;
+}
+
+.footer {
+  background: #102b19 !important;
+  color: #fff !important;
+}
+
+/* MENU CARDS */
+.menu-card,
+.menu-item,
+.food-card {
+  background: #fff !important;
+  color: #183c22 !important;
+  border: 1px solid #dce7d2 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 28px rgba(25,60,30,.09) !important;
+  overflow: hidden;
+}
+
+.menu-card h3,
+.menu-item h3,
+.food-card h3 {
+  color: #183c22 !important;
+}
+
+.menu-card p,
+.menu-item p,
+.food-card p {
+  color: #64715f !important;
+}
+
+.menu-card button,
+.menu-item button,
+.food-card button {
+  background: #a4d936 !important;
+  color: #102b19 !important;
+  font-weight: 800;
+}
+
+/* CATEGORY FILTERS */
+.menu-filter,
+.menu-filters button,
+.filter-btn {
+  background: #fff !important;
+  color: #24482b !important;
+  border: 1px solid #d5e2ca !important;
+}
+
+.menu-filter.active,
+.menu-filters button.active,
+.filter-btn.active {
+  background: #24552c !important;
+  color: #fff !important;
+}
+
+/* SEARCH */
+input,
+select,
+textarea {
+  color: #183c22 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #899482 !important;
+}
+
+/* ORDER PANEL */
+.order-panel {
+  background: #fff !important;
+  color: #183c22 !important;
+  border: 1px solid #dce7d2 !important;
+  border-radius: 24px !important;
+  box-shadow: 0 18px 45px rgba(25,60,30,.12) !important;
+}
+
+.order-panel h2,
+.order-panel h3,
+.order-panel label {
+  color: #183c22 !important;
+}
+
+#cart-items {
+  color: #183c22 !important;
+}
+
+#cart-total {
+  color: #24552c !important;
+  font-weight: 900;
+}
+
+/* CHECKOUT FIELDS */
+#checkout-form input,
+#checkout-form select,
+#checkout-form textarea {
+  background: #f5f7ef !important;
+  color: #183c22 !important;
+  border: 1px solid #d4dfca !important;
+  border-radius: 12px !important;
+}
+
+#checkout-form input:focus,
+#checkout-form select:focus,
+#checkout-form textarea:focus {
+  outline: 2px solid #a4d936;
+  border-color: #639b24 !important;
+}
+
+/* CUSTOMIZATION DIALOG */
+dialog,
+#customization-dialog {
+  background: #fff !important;
+  color: #183c22 !important;
+}
+
+dialog h2,
+dialog h3,
+#customization-dialog h2 {
+  color: #183c22 !important;
+}
+
+/* GENERAL TEXT CONTRAST */
+p {
+  text-wrap: pretty;
+}
+
+small,
+.muted {
+  color: #64715f;
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+  .hero {
+    background: linear-gradient(160deg, #e5efd7, #f7f8ef) !important;
+  }
+
+  .menu-card,
+  .menu-item,
+  .food-card {
+    border-radius: 17px !important;
+  }
+
+  .order-panel {
+    border-radius: 20px !important;
+  }
+
+  .intro-image {
+    object-position: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-image {
+    animation: none;
+  }
+}
